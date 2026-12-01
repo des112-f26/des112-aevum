@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aevum — Mona Obaid · DES 112 Final Project</title>
+<link rel="icon" type="image/png" href="assets/img/identity/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/img/identity/apple-touch-icon.png">
+<meta name="description" content="Aevum by Mona Obaid, DES 112 at UC Davis, Fall 2026: a scroll through three thousand years of water clocks that ends with your own time, measured in water.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Brygada+1918:ital,wght@0,400;0,500;1,400&family=Ysabeau+SC:wght@500&family=Xanh+Mono&family=Noto+Serif+SC&display=swap">
+<style>
+/* =====================================================================
+   AEVUM — documentation website · Mona Obaid · DES 112
+   Colours and type come from the app itself.
+   Anything still to be added is marked class="todo" (search "todo").
+   ===================================================================== */
+:root{
+  --night:#05050a; --night-2:#0b0a14; --ink:#eef0f6; --dim:rgba(238,240,246,.74); --faint:rgba(238,240,246,.5);
+  --lilac:#b9a8ff; --gold:#ffd685; --water:#b3d9ff; --line:rgba(238,240,246,.12); --line-2:rgba(185,168,255,.3);
+  --display:"Bodoni Moda",Georgia,serif; --body:"Brygada 1918",Georgia,serif; --label:"Ysabeau SC",system-ui,sans-serif; --mono:"Xanh Mono",ui-monospace,monospace;
+  --wrap:min(1240px,calc(100vw - 150px));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:17.5px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:rgba(185,168,255,.5)}
+p{margin:0 0 1em}
+h1,h2,h3,h4,h5{font-weight:400;margin:0}
+figure{margin:0}
+.wrap{width:var(--wrap);margin:0 auto;position:relative}
+.label{font-family:var(--label);font-weight:500;font-size:12.5px;letter-spacing:.24em;color:var(--lilac)}
+.it{font-family:var(--display);font-style:italic}
+.mono{font-family:var(--mono)}
+.dim{color:var(--dim)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--night);padding:8px 14px;z-index:100}.skip:focus{left:12px}
+
+/* still to be added: quiet, legible, never loud */
+.todo{color:var(--lilac);font-style:italic}
+.todo-block{border-left:1px dashed var(--line-2);padding:4px 0 4px 16px;color:var(--dim);font-size:15.5px}
+.todo-block::before{content:"To be added · ";font-family:var(--label);font-style:normal;font-size:11px;letter-spacing:.2em;color:var(--lilac)}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:28px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0%,rgba(185,168,255,.07),transparent 60%),var(--night-2);color:var(--dim);font-size:15px;min-height:220px}
+.slot::before{content:"";width:10px;height:14px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:var(--lilac);opacity:.75;box-shadow:0 0 18px rgba(185,168,255,.7)}
+.slot b{font-family:var(--label);font-weight:500;font-size:11.5px;letter-spacing:.22em;color:var(--lilac)}
+
+/* ---------- navigation ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:40;height:62px;display:flex;align-items:center;border-bottom:1px solid transparent;transition:background .4s,border-color .4s}
+.nav.solid{background:rgba(5,5,10,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-family:var(--label);font-size:13px;letter-spacing:.34em;text-decoration:none;white-space:nowrap}
+.nav ol{list-style:none;display:flex;gap:2px;margin:0;padding:0}
+.nav ol a{display:block;text-decoration:none;font-family:var(--label);font-size:12.5px;letter-spacing:.12em;color:var(--dim);padding:8px 10px;transition:color .3s}
+.nav ol a span{font-family:var(--mono);letter-spacing:0;color:var(--faint);margin-right:6px}
+.nav ol a:hover,.nav ol a[aria-current="true"]{color:var(--ink)}
+.nav ol a[aria-current="true"] span{color:var(--lilac)}
+.menu-btn{display:none;background:none;border:1px solid var(--line-2);color:var(--ink);font-family:var(--label);letter-spacing:.2em;font-size:12px;padding:8px 14px;cursor:pointer}
+
+/* ---------- scroll indicator: a small vessel that fills with water as you read ---------- */
+.vessel{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:30;width:24px;height:min(48vh,380px)}
+.vessel .tube{position:absolute;left:7px;top:0;bottom:0;width:10px;border:1px solid var(--line-2);border-top:none;border-radius:0 0 7px 7px;overflow:hidden}
+.vessel .water{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,rgba(179,217,255,.95),rgba(185,168,255,.5));box-shadow:0 0 14px rgba(179,217,255,.5);transition:height .15s linear}
+.vessel .water::before{content:"";position:absolute;left:0;right:0;top:0;height:1.5px;background:#fff}
+.vessel .drip{position:absolute;left:10px;top:-16px;width:4px;height:6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#fff;opacity:0;animation:drip 2.8s cubic-bezier(.55,0,1,.45) infinite}
+@keyframes drip{0%{transform:translateY(0);opacity:0}12%{opacity:1}100%{transform:translateY(var(--fall,300px));opacity:.85}}
+.vessel .ticks a{position:absolute;left:-2px;width:6px;height:1px;background:var(--faint)}
+.vessel .ticks a::after{content:attr(data-n);position:absolute;right:12px;top:-8px;font-family:var(--mono);font-size:11px;color:var(--faint);opacity:0;transition:opacity .3s}
+.vessel:hover .ticks a::after,.vessel .ticks a.on::after{opacity:1}
+.vessel .ticks a.on{background:var(--lilac);width:9px;left:-5px}.vessel .ticks a.on::after{color:var(--lilac)}
+.topbar{display:none;position:fixed;left:0;top:62px;height:2px;width:0;z-index:41;background:linear-gradient(90deg,var(--lilac),var(--water))}
+
+/* ---------- section scaffolding ---------- */
+section{position:relative;padding:160px 0 120px}
+.head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:30px;margin-bottom:80px}
+.head .n{font-family:var(--mono);font-size:15px;color:var(--lilac);display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.head .n::after{content:"";width:60px;height:1px;background:var(--line-2)}
+.head h2{font-family:var(--display);font-style:italic;font-size:clamp(56px,8.4vw,128px);line-height:.9;letter-spacing:-.02em}
+.head .aside{max-width:320px;text-align:right;color:var(--dim);font-size:15.5px;padding-bottom:12px}
+.chapter{display:flex;flex-direction:column;gap:12px;margin:140px 0 48px;padding-top:28px;border-top:1px solid var(--line)}
+.chapter .label{white-space:nowrap}
+.chapter h3{font-family:var(--display);font-style:italic;font-size:clamp(34px,4vw,54px);line-height:1.02}
+.lede{font-family:var(--display);font-style:italic;font-size:clamp(23px,2.5vw,33px);line-height:1.36;max-width:24em;color:#f7f5ff}
+.cap{font-family:var(--label);font-size:11.5px;letter-spacing:.14em;color:var(--faint);margin-top:12px;line-height:1.55}
+.cap a{color:var(--dim)}
+.frame{position:relative;overflow:hidden;background:#000;border:1px solid var(--line)}
+.frame img{width:100%;height:100%;object-fit:cover}
+.zoom{cursor:zoom-in}
+.btn{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--label);font-size:13px;letter-spacing:.2em;padding:15px 24px;border:1px solid var(--line-2);color:var(--ink);transition:background .3s,color .3s,border-color .3s;cursor:pointer;background:none}
+.btn.solid{background:var(--ink);color:var(--night);border-color:var(--ink)}
+.btn:hover{border-color:var(--lilac)}.btn.solid:hover{background:var(--lilac);border-color:var(--lilac)}
+.btn .a{font-family:var(--mono);letter-spacing:0}
+
+/* ---------- 01 · opening ---------- */
+.hero{min-height:100vh;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.hero .bg{position:absolute;inset:0;z-index:0}
+.hero .bg img{position:absolute;right:-12vw;top:50%;transform:translateY(-54%);width:min(1050px,68vw);height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent 100%);mask-image:radial-gradient(closest-side,#000 58%,transparent 100%);opacity:.95}
+.hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--night) 26%,rgba(5,5,10,.7) 48%,rgba(5,5,10,0) 72%),linear-gradient(0deg,var(--night) 0%,rgba(5,5,10,0) 30%)}
+.hero .top{position:relative;z-index:2;padding-top:110px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hero .top span{font-family:var(--label);font-size:12.5px;letter-spacing:.22em;color:var(--dim)}
+.hero .top b{font-weight:500;color:var(--ink)}
+.hero .main{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px 0 30px}
+.hero .kick{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+.hero .icon{width:58px;height:58px;border-radius:14px;border:1px dashed var(--line-2);display:flex;align-items:center;justify-content:center;font-family:var(--label);font-size:9px;letter-spacing:.16em;color:var(--lilac);text-align:center;line-height:1.3;background:rgba(185,168,255,.05)}
+.hero h1{font-family:var(--display);font-style:italic;font-size:clamp(96px,15vw,236px);line-height:.82;letter-spacing:-.03em;margin:0 0 14px}
+.hero .def{font-family:var(--label);font-size:13px;letter-spacing:.2em;color:var(--dim);margin:0 0 34px}.hero .def i{font-family:var(--display);font-style:italic;letter-spacing:0;font-size:19px;color:var(--ink);text-transform:none}
+.hero .pitch{font-family:var(--display);font-style:italic;font-size:clamp(22px,2.1vw,29px);line-height:1.38;max-width:20em;margin-bottom:38px;color:#f4f1ff}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero .chain{position:relative;z-index:2;display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line);margin-bottom:34px}
+.hero .chain a{display:block;text-decoration:none;padding:16px 14px 4px 0;border-right:1px solid var(--line);transition:color .3s}
+.hero .chain a:last-child{border-right:none}
+.hero .chain a+a{padding-left:16px}
+.hero .chain .y{font-family:var(--mono);font-size:19px;color:var(--ink);display:block}
+.hero .chain .p{font-family:var(--label);font-size:11px;letter-spacing:.18em;color:var(--faint)}
+.hero .chain a:hover .p{color:var(--lilac)}
+.hero .chain .now .y{color:var(--lilac)}
+
+/* ---------- 02 · question ---------- */
+.big-q{font-family:var(--display);font-style:italic;font-size:clamp(44px,6.6vw,104px);line-height:1;letter-spacing:-.015em;max-width:12.5em;margin:0 0 110px}
+.big-q em{font-style:normal;color:var(--lilac)}
+.q-rows{border-top:1px solid var(--line)}
+.q-row{display:grid;grid-template-columns:280px 1fr;gap:40px;padding:38px 0;border-bottom:1px solid var(--line)}
+.q-row h3{font-family:var(--label);font-weight:500;font-size:12.5px;letter-spacing:.22em;color:var(--lilac);padding-top:7px}
+.q-row h3 i{font-style:normal;font-family:var(--mono);color:var(--faint);letter-spacing:0;margin-right:12px}
+.q-row .body{max-width:44em}
+.quote{font-family:var(--display);font-style:italic;font-size:clamp(21px,2vw,27px);line-height:1.42;margin:0;color:#f6f4ff}
+.quote cite{display:block;font-style:normal;font-family:var(--label);font-size:11.5px;letter-spacing:.2em;color:var(--faint);margin-top:12px}
+
+/* ---------- 03 · research ---------- */
+.interviews{border-top:1px solid var(--line)}
+.iv{display:grid;grid-template-columns:230px 1fr 320px;gap:44px;padding:54px 0;border-bottom:1px solid var(--line)}
+.iv .who .no{font-family:var(--mono);font-size:15px;color:var(--lilac)}
+.iv .who h4{font-family:var(--display);font-style:italic;font-size:34px;line-height:1.05;margin:10px 0 8px}
+.iv .who p{font-size:14.5px;color:var(--dim);margin-bottom:6px}
+.iv .pull{font-family:var(--display);font-style:italic;font-size:clamp(24px,2.3vw,31px);line-height:1.32;margin:0 0 18px;color:#fff}
+.iv .pull::before{content:"“";color:var(--lilac)}.iv .pull::after{content:"”";color:var(--lilac)}
+.iv details{font-size:15.5px;color:var(--dim)}
+.iv summary{cursor:pointer;font-family:var(--label);font-size:11.5px;letter-spacing:.2em;color:var(--lilac);list-style:none;display:inline-flex;gap:8px;align-items:center}
+.iv summary::-webkit-details-marker{display:none}
+.iv summary::before{content:"+";font-family:var(--mono);font-size:15px}
+.iv details[open] summary::before{content:"–"}
+.iv details blockquote{margin:14px 0 0;padding-left:16px;border-left:1px solid var(--line-2);font-style:italic}
+.iv details blockquote p{margin-bottom:.8em}
+.iv .notes>div{margin-bottom:20px;font-size:15px}
+.iv .notes h5{font-family:var(--label);font-weight:500;font-size:11px;letter-spacing:.2em;color:var(--faint);margin:0 0 5px}
+.asked{margin-bottom:56px;display:grid;grid-template-columns:280px 1fr;gap:40px}
+.asked ol{margin:0;padding-left:20px;font-family:var(--display);font-style:italic;font-size:22px;line-height:1.45}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);margin-top:64px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.themes>div{padding:30px 26px 32px 0}
+.themes>div+div{padding-left:26px;border-left:1px solid var(--line)}
+.themes .w{font-family:var(--mono);font-size:14px;color:var(--lilac)}
+.themes h4{font-family:var(--display);font-style:italic;font-size:30px;margin:10px 0}
+.themes p{font-size:15px;color:var(--dim);margin:0}
+.insight{margin:70px auto 0;max-width:900px;text-align:center}.insight .label{display:block;margin-bottom:16px}
+
+.featured{display:grid;grid-template-columns:6fr 6fr;gap:64px;padding:64px;border:1px solid var(--line-2);background:radial-gradient(90% 70% at 0% 0%,rgba(185,168,255,.09),transparent 60%)}
+.featured .badge{display:inline-block;font-family:var(--label);font-size:11.5px;letter-spacing:.22em;color:var(--night);background:var(--lilac);padding:5px 11px}
+.featured .han{font-family:"Noto Serif SC","Noto Serif CJK SC",serif;font-size:clamp(90px,10vw,150px);line-height:1;margin:22px 0 8px}
+.featured .pin{font-family:var(--display);font-style:italic;font-size:28px;color:var(--lilac);margin-bottom:24px}
+.featured ul{padding-left:18px;margin:0 0 22px;font-size:16px}.featured li{margin-bottom:.55em}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:26px 0;font-family:var(--label);font-size:11.5px;letter-spacing:.16em;color:var(--dim)}
+.flow span{border:1px solid var(--line-2);padding:6px 10px}.flow i{font-style:normal;color:var(--water);font-family:var(--mono)}
+.featured .gal{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.featured .gal figure:nth-child(1),.featured .gal figure:nth-child(2){aspect-ratio:3/4}
+.featured .gal .wide{grid-column:1/-1;aspect-ratio:16/10}
+.featured .gal .wide img{object-fit:contain;background:#fff}
+.featured .gal figure:nth-child(2) img{object-fit:contain;background:#fff}
+.korea{grid-column:1/-1;display:grid;grid-template-columns:5fr 6fr;gap:40px;padding-top:36px;border-top:1px solid var(--line-2)}
+.korea figure{aspect-ratio:2/1}
+.fdl{display:grid;grid-template-columns:150px 1fr;gap:12px 20px;font-size:15.5px;margin-top:10px}
+.fdl dt{font-family:var(--label);font-size:11px;letter-spacing:.18em;color:var(--faint);padding-top:4px}.fdl dd{margin:0}
+
+.cultures{display:grid;grid-template-columns:repeat(2,1fr);gap:90px 64px;margin-top:90px}
+.cult .frame{aspect-ratio:5/4}
+.cult .era{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:24px 0 10px}
+.cult h4{font-family:var(--display);font-style:italic;font-size:40px;line-height:1}
+.cult .era .mono{color:var(--lilac);font-size:15px;white-space:nowrap}
+.cult .name{font-family:var(--label);font-size:12px;letter-spacing:.2em;color:var(--dim);margin-bottom:12px}
+.cult .fdl{grid-template-columns:120px 1fr}
+.typecard{aspect-ratio:5/4;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border:1px solid var(--line);background:radial-gradient(60% 60% at 50% 40%,rgba(255,214,133,.1),transparent 70%),var(--night-2)}
+.typecard .fa{font-family:"Noto Naskh Arabic","Geeza Pro","Noto Sans Arabic",serif;font-size:clamp(80px,9vw,130px);line-height:1;color:var(--gold)}
+.typecard .ph{font-family:var(--display);font-style:italic;font-size:22px;color:var(--dim)}
+
+.arena{display:grid;grid-template-columns:7fr 5fr;gap:40px;align-items:start}
+.arena figure.frame{aspect-ratio:2/1}
+.arena figure.frame img{object-fit:contain;background:#d8d8d8}
+.arena-themes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.arena-themes .slot{min-height:180px}
+
+/* ---------- 04 · ideas ---------- */
+.concepts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.concept{border:1px solid var(--line);padding:26px 22px;min-height:260px;display:flex;flex-direction:column;gap:12px;background:var(--night-2)}
+.concept .no{font-family:var(--mono);font-size:34px;color:var(--faint);line-height:1}
+.concept h4{font-family:var(--display);font-style:italic;font-size:22px}
+.selected{display:grid;grid-template-columns:5fr 7fr;gap:0;border:1px solid var(--lilac);margin-bottom:14px;background:linear-gradient(90deg,rgba(185,168,255,.1),transparent 70%)}
+.selected .txt{padding:44px 44px 40px}
+.selected .no{font-family:var(--mono);font-size:64px;line-height:1;color:var(--lilac)}
+.selected h4{font-family:var(--display);font-style:italic;font-size:42px;margin:14px 0 6px}
+.selected .badge{display:inline-block;font-family:var(--label);font-size:11.5px;letter-spacing:.22em;color:var(--night);background:var(--lilac);padding:5px 11px}
+.selected figure{border-left:1px solid var(--line-2);min-height:420px}
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;margin-top:74px}
+.why h5{font-family:var(--label);font-weight:500;font-size:12px;letter-spacing:.2em;color:var(--lilac);margin:0 0 12px}
+.why p{font-size:16px}
+
+/* ---------- 05 · process ---------- */
+.lives{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:70px}
+.lives a{display:block;text-decoration:none;padding:30px 30px 32px 0}
+.lives a+a{padding-left:30px;border-left:1px solid var(--line)}
+.lives .no{font-family:var(--mono);color:var(--lilac)}
+.lives h4{font-family:var(--display);font-style:italic;font-size:32px;margin:8px 0 8px;line-height:1.05}
+.lives p{font-size:15px;color:var(--dim);margin:0}
+.phase{margin-top:130px}
+.phase .ph-head{display:grid;grid-template-columns:200px 1fr;gap:30px;margin-bottom:48px}
+.phase .ph-head .label{padding-top:12px}
+.phase h3{font-family:var(--display);font-style:italic;font-size:clamp(40px,4.6vw,66px);line-height:1}
+.phase .ph-head p{color:var(--dim);max-width:46em;margin-top:16px}
+.board .frame{border-color:var(--line-2)}.board .frame img{object-fit:contain;background:#d8d8d8}
+.steps{position:relative;margin-top:80px;padding-left:200px}
+.steps::before{content:"";position:absolute;left:90px;top:6px;bottom:0;width:1px;background:linear-gradient(var(--lilac),rgba(179,217,255,.35) 70%,transparent)}
+.step{position:relative;margin-bottom:96px}
+.step::before{content:"";position:absolute;left:-115px;top:11px;width:11px;height:11px;border-radius:50%;background:var(--night);border:1px solid var(--lilac);box-shadow:0 0 0 6px var(--night),0 0 14px rgba(185,168,255,.6)}
+.step .v{position:absolute;left:-200px;top:3px;width:70px;text-align:right;font-family:var(--mono);font-size:15px;color:var(--lilac)}
+.step h4{font-family:var(--display);font-style:italic;font-size:34px;margin-bottom:20px;line-height:1.05}
+.step .row{display:grid;grid-template-columns:7fr 5fr;gap:40px;align-items:start}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair figure{position:relative}
+.pair .frame{aspect-ratio:4/3}
+.tag{position:absolute;left:10px;top:10px;font-family:var(--label);font-size:10.5px;letter-spacing:.2em;padding:4px 9px;background:rgba(5,5,10,.88);border:1px solid var(--line-2);z-index:2}
+.after .tag{background:var(--lilac);color:var(--night);border-color:var(--lilac)}
+.solo .frame{aspect-ratio:16/10}
+.prompt{font-family:var(--mono);font-size:14.5px;line-height:1.62;color:#ded8f7;background:rgba(185,168,255,.06);border:1px solid var(--line-2);padding:16px 18px;margin:0 0 16px}
+.prompt::before{content:"Prompt";display:block;font-family:var(--label);font-size:10.5px;letter-spacing:.22em;color:var(--lilac);margin-bottom:7px}
+.notes dl{display:grid;grid-template-columns:110px 1fr;gap:9px 16px;margin:0;font-size:15.5px}
+.notes dt{font-family:var(--label);font-size:11px;letter-spacing:.18em;color:var(--faint);padding-top:4px}.notes dd{margin:0}
+
+/* ---------- 06 · the app ---------- */
+.reel{display:grid;grid-template-columns:7fr 5fr;gap:56px;align-items:center}
+.reel .frame{aspect-ratio:16/10}
+.how{list-style:none;margin:30px 0 0;padding:0;counter-reset:s}
+.how li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:16px}
+.how li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);color:var(--lilac)}
+.live{margin-top:90px;border:1px solid var(--line-2);position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.live .cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(60% 70% at 50% 50%,rgba(5,5,10,.2),rgba(5,5,10,.85)),url(assets/img/final/stream-karnak-drop.jpg) center/cover;text-align:center}
+.live .cover p{color:var(--dim);font-size:15px;margin:0}
+.video{position:relative;aspect-ratio:16/9;border:1px solid var(--line);background:#000;margin-top:22px}
+.video video{width:100%;height:100%;display:block}
+.video .slot{position:absolute;inset:0;border:none}
+.pairs{margin-top:40px}
+.cmp{display:grid;grid-template-columns:5fr 7fr;gap:0;border-top:1px solid var(--line);padding:56px 0}
+.cmp:last-child{border-bottom:1px solid var(--line)}
+.cmp .ref{padding-right:40px}
+.cmp .ref .frame,.cmp .ref .refcard{aspect-ratio:4/3}
+.cmp .design .frame{aspect-ratio:16/10}
+.cmp .meta{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin:22px 0 8px}
+.cmp h4{font-family:var(--display);font-style:italic;font-size:36px;line-height:1}
+.cmp .meta .mono{color:var(--lilac);white-space:nowrap}
+.cmp p{font-size:16px;color:var(--dim);max-width:40em}
+.cmp .k{font-family:var(--label);font-size:11px;letter-spacing:.2em;color:var(--faint);margin-bottom:10px}
+.refcard{display:flex;flex-direction:column;justify-content:center;padding:34px;border:1px solid var(--line);background:radial-gradient(70% 70% at 50% 30%,rgba(255,214,133,.08),transparent 70%),var(--night-2)}
+.refcard blockquote{margin:0;font-family:var(--display);font-style:italic;font-size:21px;line-height:1.45;color:#f3efe2}
+.refcard cite{font-style:normal;font-family:var(--label);font-size:11px;letter-spacing:.2em;color:var(--faint);margin-top:14px;display:block}
+.earlier{margin:26px 0 0;color:var(--dim);font-size:15px;max-width:68ch}
+.partsg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px}
+.partsg figure .frame{aspect-ratio:1/1}
+.partsg figcaption{font-size:14px;margin-top:8px;color:var(--dim)}
+.partsg figcaption i{font-family:var(--display);color:var(--ink);font-size:17px;display:block}
+.partsg .big{grid-column:span 2;grid-row:span 2}.partsg .big .frame{aspect-ratio:auto;height:calc(100% - 52px)}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);margin-top:30px}
+.feat{padding:34px 30px 38px 0;border-bottom:1px solid var(--line)}
+.feat:not(:nth-child(3n+1)){padding-left:30px;border-left:1px solid var(--line)}
+.feat .no{font-family:var(--mono);color:var(--lilac)}
+.feat h4{font-family:var(--display);font-style:italic;font-size:27px;margin:8px 0 10px;line-height:1.1}
+.feat p{font-size:15.5px;margin-bottom:14px}
+.feat .bh{font-size:14.5px;color:var(--dim);padding-left:12px;border-left:1px solid var(--line-2);margin:0}
+.feat .bh b{display:block;font-family:var(--label);font-weight:500;font-size:10.5px;letter-spacing:.2em;color:var(--lilac)}
+.earlier{margin-top:30px;color:var(--dim);font-size:15px}
+.qr{display:grid;grid-template-columns:200px 1fr;gap:30px;align-items:center;margin-top:60px}
+.qr .slot{min-height:200px;padding:16px}
+
+/* how it feels to use: a guided tour */
+.tour{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:30px}
+.tour figure{grid-column:span 6}
+.tour figure.w{grid-column:span 12}
+.tour .frame{aspect-ratio:16/10}
+.tour figcaption{display:grid;grid-template-columns:44px 1fr;gap:10px;margin-top:14px;font-size:15.5px;color:var(--dim)}
+.tour figcaption b{font-family:var(--mono);font-weight:400;color:var(--lilac)}
+.tour figcaption i{font-family:var(--display);font-size:20px;color:var(--ink);display:block;margin-bottom:2px}
+.zoomrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.zoomrow .frame{aspect-ratio:16/10}
+.zoomrow figcaption{font-size:14.5px;color:var(--dim);margin-top:10px}.zoomrow figcaption i{font-family:var(--display);color:var(--ink);font-size:18px;display:block}
+@media (max-width:900px){.tour figure,.tour figure.w{grid-column:span 12}.zoomrow{grid-template-columns:1fr}}
+/* identity */
+.id-top{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:start}
+.id-top .nm{font-family:var(--display);font-style:italic;font-size:clamp(54px,6vw,88px);line-height:.92;margin:12px 0 22px}
+.wordmark-final{border:1px solid var(--line-2);background:var(--night-2);padding:50px 40px;display:flex;flex-direction:column;gap:18px;align-items:center}
+.wordmark-final img{width:min(560px,100%)}
+.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.marks figure{border:1px solid var(--line);background:var(--night-2);padding:34px 26px 22px;display:flex;flex-direction:column;gap:22px}
+.marks figure.chosen{border-color:var(--lilac)}
+.marks figcaption{font-size:14.5px;color:var(--dim)}
+.marks figcaption b{display:block;font-family:var(--label);font-weight:500;font-size:11px;letter-spacing:.2em;color:var(--lilac);margin-bottom:4px}
+.icons{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.icons .slot{min-height:300px}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);margin-top:20px;border:1px solid var(--line)}
+.sw .chip{height:150px;border-bottom:1px solid var(--line)}
+.sw b{display:block;font-family:var(--display);font-style:italic;font-weight:400;font-size:21px;margin:16px 18px 2px}
+.sw span{display:block;font-family:var(--mono);font-size:14px;color:var(--dim);margin:0 18px}
+.sw small{display:block;font-size:13.5px;color:var(--faint);margin:8px 18px 18px;line-height:1.45}
+.sw+.sw{border-left:1px solid var(--line)}
+.types{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-top:20px}
+.ty{padding:30px 24px}.ty+.ty{border-left:1px solid var(--line)}
+.ty .sp{font-size:64px;line-height:1;margin-bottom:18px}
+.ty b{display:block;font-family:var(--label);font-weight:500;font-size:12px;letter-spacing:.18em;color:var(--lilac)}
+.ty small{display:block;font-size:14px;color:var(--dim);margin-top:6px}
+.meaning{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:56px}
+.meaning h5{font-family:var(--label);font-weight:500;font-size:12px;letter-spacing:.2em;color:var(--lilac);margin:0 0 10px}
+.meaning p{font-size:16px}
+
+/* ---------- 08 · reflection ---------- */
+.refl{display:grid;grid-template-columns:repeat(2,1fr);gap:0;border-top:1px solid var(--line)}
+.refl>div{padding:40px 40px 44px 0;border-bottom:1px solid var(--line)}
+.refl>div:nth-child(even){padding-left:40px;padding-right:0;border-left:1px solid var(--line)}
+.refl h4{font-family:var(--display);font-style:italic;font-size:32px;margin-bottom:14px}
+.refl p{font-size:16.5px}
+.credits{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:44px;margin-top:90px;font-size:14.5px}
+.credits h5{font-family:var(--label);font-weight:500;font-size:12px;letter-spacing:.2em;color:var(--lilac);margin:0 0 14px}
+.credits ul{list-style:none;padding:0;margin:0}
+.credits li{padding:8px 0;border-top:1px solid var(--line);word-break:break-word}
+.credits a{color:var(--dim)}
+
+/* ---------- closing ---------- */
+.closing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 0 100px;overflow:hidden}
+.closing .river{width:1px;height:28vh;background:linear-gradient(transparent,rgba(238,240,246,.7))}
+.closing .drop{width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 26px 8px rgba(179,217,255,.55);margin-top:-6px;animation:fall 4.4s cubic-bezier(.55,0,1,.45) infinite}
+@keyframes fall{0%{transform:translateY(-26vh);opacity:0}18%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+.closing .pool{position:relative;width:min(620px,84vw);height:110px;margin:6px 0 26px}
+.closing .pool i{position:absolute;left:50%;top:50%;border:1px solid rgba(185,168,255,.55);border-radius:50%;transform:translate(-50%,-50%);animation:ripple 4.4s ease-out infinite;opacity:0}
+.closing .pool i:nth-child(2){animation-delay:1.47s}.closing .pool i:nth-child(3){animation-delay:2.93s}
+@keyframes ripple{0%{width:8px;height:3px;opacity:.95}100%{width:100%;height:70px;opacity:0}}
+.closing h2{font-family:var(--display);font-style:italic;font-size:clamp(56px,8vw,128px);line-height:.92;margin:16px 0 22px}
+.closing h2 span{display:block}.closing h2 span:last-child{padding-left:1em}
+.closing p{color:var(--dim);max-width:30em;margin:0 auto 10px}
+.closing .url{font-family:var(--mono);font-size:clamp(16px,1.8vw,21px);margin:28px 0 26px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:13px;color:var(--faint)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+.rv{opacity:0;transform:translateY(24px);transition:opacity 1.1s ease,transform 1.1s ease}
+.rv.in{opacity:1;transform:none}
+dialog.lb{border:none;padding:0;background:transparent;max-width:94vw;max-height:94vh;color:var(--ink)}
+dialog.lb::backdrop{background:rgba(3,3,8,.94)}
+dialog.lb img{max-width:94vw;max-height:84vh;width:auto;height:auto}
+dialog.lb p{font-size:14px;color:var(--dim);margin:12px 0 0}
+dialog.lb button{position:fixed;right:22px;top:18px;background:none;border:1px solid var(--line-2);color:var(--ink);font-family:var(--label);letter-spacing:.2em;padding:8px 14px;cursor:pointer}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .nav ol a{padding:8px 7px;letter-spacing:.08em}.nav ol a span{display:none}
+  .iv{grid-template-columns:200px 1fr}.iv .notes{grid-column:2}
+  .concepts{grid-template-columns:repeat(2,1fr)}
+  .feats{grid-template-columns:repeat(2,1fr)}.feat,.feat:not(:nth-child(3n+1)){padding:30px 26px 32px 0;border-left:none}.feat:nth-child(even){padding-left:26px;border-left:1px solid var(--line)}
+}
+@media (max-width:900px){
+  :root{--wrap:calc(100vw - 40px)}
+  body{font-size:16.5px}
+  section{padding:120px 0 90px}
+  .menu-btn{display:block}
+  .nav ol{position:fixed;left:0;right:0;top:62px;flex-direction:column;background:rgba(5,5,10,.97);border-bottom:1px solid var(--line);padding:8px 20px 20px;display:none}
+  .nav.open ol{display:flex}.nav ol a{padding:13px 0;font-size:14px}.nav ol a span{display:inline}
+  .vessel{display:none}.topbar{display:block}
+  .hero .bg img{right:-30vw;width:130vw;top:42%;opacity:.55}
+  .hero .bg::after{background:linear-gradient(0deg,var(--night) 8%,rgba(5,5,10,.4) 60%,rgba(5,5,10,.7))}
+  .hero .chain{grid-template-columns:repeat(4,1fr)}.hero .chain a{padding:12px 8px 8px!important;border-bottom:1px solid var(--line)}
+  .head{grid-template-columns:1fr}.head .aside{text-align:left}
+  .q-row,.asked,.insight{grid-template-columns:1fr;gap:12px}
+  .iv{grid-template-columns:1fr;gap:20px}.iv .notes{grid-column:1}
+  .themes{grid-template-columns:1fr 1fr}.themes>div{padding:24px 16px 26px 0!important;border-left:none!important}.themes>div:nth-child(even){padding-left:16px!important;border-left:1px solid var(--line)!important}
+  .featured{grid-template-columns:1fr;padding:28px}.korea{grid-template-columns:1fr}
+  .cultures{grid-template-columns:1fr;gap:70px}
+  .arena{grid-template-columns:1fr}.arena-themes{grid-template-columns:1fr 1fr}
+  .selected{grid-template-columns:1fr}.selected figure{border-left:none;border-top:1px solid var(--line-2);min-height:260px}.selected .txt{padding:28px}
+  .why{grid-template-columns:1fr 1fr}
+  .lives{grid-template-columns:1fr}.lives a,.lives a+a{padding:24px 0;border-left:none;border-bottom:1px solid var(--line)}
+  .phase .ph-head{grid-template-columns:1fr;gap:6px}
+  .steps{padding-left:30px}.steps::before{left:4px}.step::before{left:-31px}.step .v{position:static;display:block;text-align:left;width:auto;margin-bottom:6px}
+  .step .row,.reel,.cmp,.id-top{grid-template-columns:1fr}
+  .cmp .ref{padding:0 0 22px}
+  .partsg{grid-template-columns:1fr 1fr}.partsg .big{grid-column:span 2;grid-row:auto}.partsg .big .frame{aspect-ratio:16/10;height:auto}
+  .feats{grid-template-columns:1fr}.feat,.feat:nth-child(even){padding:28px 0;border-left:none}
+  .marks,.icons{grid-template-columns:1fr}
+  .palette{grid-template-columns:1fr 1fr}.sw+.sw{border-left:none}.sw{border-bottom:1px solid var(--line)}
+  .types{grid-template-columns:1fr 1fr}.ty+.ty{border-left:none}.ty{border-bottom:1px solid var(--line)}
+  .meaning,.refl,.credits{grid-template-columns:1fr}.refl>div,.refl>div:nth-child(even){padding:30px 0;border-left:none}
+  .qr{grid-template-columns:1fr}
+  .fdl,.cult .fdl,.notes dl{grid-template-columns:1fr;gap:3px}.fdl dd,.notes dd{margin-bottom:10px}
+  .live{aspect-ratio:9/14}
+}
+@media (max-width:560px){
+  .hero .chain{grid-template-columns:repeat(2,1fr)}
+  .concepts,.why,.pair,.arena-themes,.themes{grid-template-columns:1fr}.themes>div:nth-child(even){padding-left:0!important;border-left:none!important}
+  .hero h1 span:last-child{padding-left:.5em}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .vessel .drip,.closing .pool i,.closing .drop{animation:none}
+  .closing .pool i:first-child{opacity:.6;width:60%;height:30px}
+}
+
+/* revision: icon, are.na themes, ideas, river, live bar, qr */
+.hero img.icon{border:none;padding:0;background:none;object-fit:cover;border-radius:14px;box-shadow:0 0 0 1px var(--line-2)}
+.arena figure.frame{aspect-ratio:1885/780}.arena figure.frame img{object-fit:cover;background:#000}
+.arena-themes{display:grid;grid-template-columns:1fr!important;gap:60px;margin-top:80px}
+.theme{display:grid;grid-template-columns:3fr 9fr;gap:44px;align-items:start;border-top:1px solid var(--line);padding-top:28px}
+.theme h4{font-family:var(--display);font-style:italic;font-weight:400;font-size:30px;line-height:1.1;margin:0 0 12px}
+.theme p{font-size:15.5px;color:var(--dim);margin:0}
+.theme .g{display:flex;gap:12px;align-items:flex-start}
+.theme .g figure{margin:0;min-width:0}
+.theme .g img{width:100%;height:auto;display:block;cursor:zoom-in}
+.theme figcaption{font-size:13.5px;color:var(--dim);margin-top:9px;line-height:1.4}
+.orig{font-size:17px;line-height:1.65;color:var(--ink);margin:18px 0 14px}
+.evol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.evol .concept{min-height:0}
+.evol .concept .orig{font-size:16px}
+.reel.tall{grid-template-columns:minmax(0,380px) 1fr;gap:72px;align-items:center}
+.reel.tall .frame{aspect-ratio:720/2780;max-height:none}
+.riverlist{list-style:none;padding:0;margin:34px 0 0;border-top:1px solid var(--line)}
+.riverlist li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-family:var(--display);font-style:italic;font-size:21px}
+.riverlist li .mono{font-family:var(--mono);font-style:normal;font-size:14px;color:var(--lilac);padding-top:5px}
+.riverlist li i{font-style:normal;font-family:var(--label);font-size:11px;letter-spacing:.2em;color:var(--faint);margin-left:10px}
+.live-bar{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:14px;color:var(--dim);font-size:14.5px}
+.live-bar .btn[disabled]{opacity:.35;pointer-events:none}
+.qr{grid-template-columns:140px 1fr;gap:22px;margin-top:30px;font-size:15px;color:var(--dim)}
+#qrCanvas{width:140px;height:140px;display:block;image-rendering:pixelated;border-radius:6px}
+.iconcase{display:grid;grid-template-columns:5fr 7fr;gap:40px;margin-top:14px;align-items:start}
+.iconcase .final{margin:0;border:1px solid var(--lilac);padding:26px;background:linear-gradient(180deg,rgba(185,168,255,.08),transparent 60%)}
+.iconcase .final img{width:100%;max-width:360px;display:block;margin:0 auto 24px;border-radius:22%;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.iconcase .final p{font-size:15.5px;margin:10px 0 20px}
+.iconcase .explore{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.iconcase .explore figure.on{border-color:var(--lilac)}
+.iconcase .explore figure{margin:0;border:1px solid var(--line);padding:16px;background:var(--night-2)}
+.iconcase .explore img{width:100%;display:block;border-radius:22%;margin-bottom:14px}
+.iconcase .explore figcaption{font-size:14px;color:var(--dim);line-height:1.45}
+.iconcase .explore b{display:block;font-family:var(--label);font-weight:500;font-size:11.5px;letter-spacing:.2em;color:var(--ink);margin-bottom:6px}
+@media (max-width:900px){
+  .theme{grid-template-columns:1fr;gap:18px}.theme .g{flex-wrap:wrap}.theme .g figure{flex:1 1 40%!important}
+  .evol{grid-template-columns:1fr}
+  .reel.tall{grid-template-columns:1fr;gap:34px}.reel.tall .frame{max-width:300px;margin:0 auto;width:100%}
+  .live-bar{flex-direction:column;align-items:flex-start}
+  .qr{grid-template-columns:1fr}
+  .iconcase{grid-template-columns:1fr}.iconcase .explore{grid-template-columns:1fr 1fr;gap:8px}.iconcase .explore figure{padding:8px}.iconcase .explore figcaption{font-size:12.5px}
+}
+.rivermap{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:0 40px;margin:70px 0 0}
+.rivermap .frame{aspect-ratio:720/2700;background:#000}
+.rivermap .frame img{width:100%;height:100%;object-fit:cover}
+.rivermap .legend{position:relative;list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.rivermap .legend li{position:absolute;left:0;right:0;transform:translateY(-50%);display:grid;grid-template-columns:110px 1fr;column-gap:20px;align-items:baseline;padding-left:30px}
+.rivermap .legend li::before{content:"";position:absolute;left:-41px;top:50%;width:62px;height:1px;background:linear-gradient(90deg,transparent,var(--lilac))}
+.rivermap .legend .mono{font-size:14px;color:var(--lilac)}
+.rivermap .legend b{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(22px,2.2vw,32px);line-height:1.1}
+.rivermap .legend i{grid-column:2;font-style:normal;font-family:var(--label);font-size:11px;letter-spacing:.2em;color:var(--faint);margin-top:6px}
+.rivermap figcaption{grid-column:1/-1;margin-top:14px}
+@media (max-width:700px){.rivermap{grid-template-columns:130px 1fr;gap:0 14px}.rivermap .legend li{grid-template-columns:1fr;padding-left:14px}.rivermap .legend i{grid-column:1;margin-top:2px}.rivermap .legend b{font-size:17px}.rivermap .legend .mono{font-size:11px}.rivermap .legend li::before{left:-15px;width:22px}}
+
+/* hero: a river of light through six clocks, drawn live */
+.hero .bg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .bg::after{background:linear-gradient(90deg,var(--night) 0%,rgba(5,5,10,.55) 30%,rgba(5,5,10,0) 52%),linear-gradient(0deg,var(--night) 0%,rgba(5,5,10,0) 20%)!important}
+.hero-grid{display:block}
+.hero-text{max-width:min(640px,56vw)}
+.hero h1{font-size:clamp(90px,12vw,210px)!important}
+.hero .pitch{max-width:19em}
+@media (max-width:900px){.hero-text{max-width:none}.hero .bg::after{background:linear-gradient(0deg,var(--night) 0%,rgba(5,5,10,.3) 45%,rgba(5,5,10,.55) 100%)!important}}
+.hero .top{justify-content:flex-start!important;column-gap:34px!important;row-gap:8px!important}
+.qr-app{grid-template-columns:150px 1fr!important;margin-top:56px}.qr-app canvas{width:150px;height:150px;image-rendering:pixelated;border-radius:6px}
+[hidden]{display:none!important}
+.stack{display:flex;flex-direction:column;gap:18px;min-width:0}.scoremap{margin:0}.scoremap .frame{aspect-ratio:1530/782;background:#07060d}.scoremap .frame img{object-fit:contain}.scoremap .cap{margin-top:8px}
+.hero .bg::after{display:none!important}
+.cmp>*,.pairs>*,.tour>*,.row>*{min-width:0}.cmp .meta{flex-wrap:wrap;row-gap:4px}
+@media (max-width:400px){.cmp{grid-template-columns:minmax(0,1fr)!important}.cmp .meta .mono{white-space:normal}}
+@media (max-width:360px){.types,.palette,.meaning,.explore,.feats,.themes,.why,.marks{grid-template-columns:minmax(0,1fr)!important}.types .sp{font-size:56px!important}}
+/* Bodoni at display sizes switches to hairline strokes; hold the big type at a sturdier optical size so the thin strokes stay visible */
+.hero h1,.id-top .nm,h2,h3{font-variation-settings:"opsz" 40}
+.hero h1{font-weight:400;font-variation-settings:"opsz" 40}
+/* menu and byline: Bodoni italic in sentence case, calm Brygada numerals, no heavy bold */
+.nav ol a{font-family:var(--display)!important;font-style:italic;font-size:16px!important;letter-spacing:.005em!important;font-variant-caps:normal;text-transform:none;font-variation-settings:"opsz" 18;padding:8px 9px}
+.nav ol a span{font-family:var(--body)!important;font-style:normal;font-size:11px;letter-spacing:.04em;font-variant-numeric:lining-nums tabular-nums;vertical-align:2px;margin-right:6px}
+.hero .top span{font-family:var(--body)!important;font-size:14.5px!important;letter-spacing:.01em!important;color:var(--dim)}
+.hero .top b{font-family:var(--body);font-style:normal;font-weight:500;font-size:inherit;letter-spacing:inherit;color:var(--ink)}
+.hero .top{column-gap:6px!important}
+.hero .top span+span::before{content:"·";margin-right:6px;color:var(--dim)}
+@media (max-width:600px){.hero .top span+span::before{display:none}}
+@media (max-width:900px){.nav ol a{padding:13px 0;font-size:21px!important}.nav ol a span{font-size:12px;vertical-align:3px}}
+@media (max-width:900px){.nav ol{background:#05050a!important}}
+/* the credits, set like a film poster's: three labelled columns under the buttons */
+.hero .main{padding-top:118px!important}
+.credit{display:flex;flex-wrap:wrap;margin:48px 0 0;padding:0}
+.credit div{padding:0 30px;border-left:1px solid var(--line-2)}
+.credit div:first-child{padding-left:0;border-left:none}
+.credit dt{font-family:var(--label);font-size:11px;letter-spacing:.22em;color:var(--lilac);margin:0 0 7px}
+.credit dd{margin:0;font-family:var(--display);font-style:italic;font-size:19px;line-height:1.2;color:var(--ink);font-variation-settings:"opsz" 18}
+@media (max-width:600px){.credit{display:grid;grid-template-columns:auto auto;justify-content:start;row-gap:18px;margin-top:36px}.credit div:nth-child(3){border-left:none;padding-left:0}.credit div{padding:0 18px}.credit dd{font-size:17px}.hero .main{padding-top:96px!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#overview">AEVUM</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navList">Menu</button>
+    <ol id="navList">
+      <li><a href="#overview"><span>01</span>Overview</a></li>
+      <li><a href="#question"><span>02</span>The Question</a></li>
+      <li><a href="#research"><span>03</span>Research</a></li>
+      <li><a href="#ideas"><span>04</span>Ideas</a></li>
+      <li><a href="#process"><span>05</span>Design Process</a></li>
+      <li><a href="#app"><span>06</span>The App</a></li>
+      <li><a href="#reflection"><span>08</span>Reflection &amp; Credits</a></li>
+    </ol>
+  </div>
+</header>
+<div class="topbar" id="topbar" aria-hidden="true"></div>
+<div class="vessel" aria-hidden="true"><i class="drip" id="drip"></i><div class="tube" id="tube"><div class="water" id="water"></div></div><div class="ticks" id="ticks"></div></div>
+
+<main>
+<!-- ======================= 01 · OVERVIEW ======================= -->
+<section class="hero" id="overview" data-n="01">
+  <div class="bg" aria-hidden="true"><canvas id="riverBg"></canvas></div>
+    <div class="wrap main">
+   <div class="hero-grid">
+    <div class="hero-text">
+    <div class="kick">
+      <img class="icon" src="assets/img/identity/app-icon-1024.png" alt="The Aevum app icon: a glowing drop above still water.">
+      <span class="label">Six water clocks · one river</span>
+    </div>
+    <h1>Aevum</h1>
+    <p class="def"><i>aevum</i> &nbsp;·&nbsp; Latin &nbsp;·&nbsp; an age, a lifetime, eternity</p>
+    <p class="pitch">A scroll through three thousand years of water clocks that ends with your own time, measured in water.</p>
+    <div class="ctas">
+      <a class="btn solid" href="app/index.html" target="_blank" rel="noopener">Open the live app <span class="a">↗</span></a>
+    </div>
+    <dl class="credit"><div><dt>Designed by</dt><dd>Mona Obaid</dd></div><div><dt>Course</dt><dd>DES 112 · UC Davis</dd></div><div><dt>Term</dt><dd>Fall 2026</dd></div></dl>
+    </div>
+   </div>
+  </div>
+</section>
+
+<!-- ======================= 02 · THE QUESTION ======================= -->
+<section id="question" data-n="02">
+  <div class="wrap">
+    <div class="head rv"><div><p class="n">02</p><h2>The Question</h2></div><p class="aside">The question that guided my research, and the answer I set out to explore through design.</p></div>
+    <p class="big-q rv">How do people and cultures <em>understand</em> and <em>engage</em> with time?</p>
+    <div class="q-rows">
+      <div class="q-row rv"><h3><i>a</i>My angle</h3><div class="body"><p class="lede">Time is usually something we count in numbers, schedules and deadlines. I wanted to know if it could be something we watch instead, slowly and visually, the way people once watched water.</p></div></div>
+      <div class="q-row rv"><h3><i>b</i>The problem</h3><div class="body"><blockquote class="quote">“I wanted to find a way to make time feel more visible and meaningful instead of just something we constantly measure through numbers and deadlines. I want us to truly see time.”</blockquote></div></div>
+      <div class="q-row rv"><h3><i>c</i>Cultural time, as I read it</h3><div class="body"><p>The people I interviewed described time as a straight line, as stages of a life, as blocks of daylight and seasons, and as something that flows like water. Looking back through history, I kept finding the same object: in Egypt, Greece, Persia, India, China and Korea, people trusted water to carry their time. For me, time is cultural not only in how we count it, but in what we trust to hold it.</p></div></div>
+      <div class="q-row rv"><h3><i>d</i>Who it's for</h3><div class="body"><p>I started out designing for people who want to manage their schedules while being more present and aware of how they experience time. As the project became Aevum, it opened up to anyone who feels rushed by the clock: students like me, classmates, and anyone curious about how people kept time before clocks had numbers.</p></div></div>
+      <div class="q-row rv"><h3><i>e</i>Why it helps them</h3><div class="body"><p>Instead of another countdown, it gives a few quiet minutes where time is something to watch rather than race. It also shows that measuring time is old, shared and human: the same worry and care repeated across three thousand years.</p></div></div>
+      <div class="q-row rv"><h3><i>f</i>The purpose</h3><div class="body"><p class="lede" style="font-size:clamp(22px,2.2vw,29px)">To let people see time pass, through the water clocks of six cultures, and to end by showing them their own time the same way.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 · RESEARCH ======================= -->
+<section id="research" data-n="03">
+  <div class="wrap">
+    <div class="head rv"><div><p class="n">03</p><h2>Research</h2></div><p class="aside">Four conversations, five cultures that measured time with water, and the visual references behind the look.</p></div>
+
+    <div class="chapter rv"><span class="label">A · Interviews</span><h3>Four conversations about time</h3></div>
+    <div class="asked rv"><p class="label" style="padding-top:8px">What I asked</p><div><ol><li>How do you picture time?</li><li>How does time feel to you, mentally?</li><li>How does your culture shape the way you see time?</li></ol><p class="cap">The same three questions, asked of people from different backgrounds.</p></div></div>
+    <div class="interviews">
+      <article class="iv rv">
+        <div class="who"><span class="no">01</span><h4>Mariam</h4><p>Someone I met on campus</p><p>Spoke about faith and daily prayer</p></div>
+        <div><p class="pull">Time was already written by God, so I see it as something we’re given instead of something we own.</p>
+          <details><summary>Full response</summary><blockquote><p>“i picture time as a straight line but i dont think we have any real control over it. i say this because the past is behind us, the future is ahead and we’re all just moving through it. I think mentally i feel like time moves faster the older we get. When i view time culturally, time was already written by God so i see it as something we’re given instead of something we own. I also think prayer throughout the day makes me more aware of the time thats passing throught my days.”</p></blockquote></details></div>
+        <div class="notes"><div><h5>What I learned</h5>Time can feel like a gift we move through rather than something we manage. Prayer gives her day markers that make time noticeable.</div><div><h5>How it shaped the design</h5>The app never asks you to control time. You only watch it pass, and each clock marks the hours of its day the way her prayers mark hers.</div></div>
+      </article>
+      <article class="iv rv">
+        <div class="who"><span class="no">02</span><h4>A DES 001 classmate</h4><p>A peer from a large lecture (I didn't catch her name)</p><p>Spoke about American culture</p></div>
+        <div><p class="pull">We’re always taught to measure time through productivity and achievements.</p>
+          <details><summary>Full response</summary><blockquote><p>“i see time almost like in stages like our childhood, college, working and eventually getting old. Though mentally im always thinking about how much time i have left to accomplish things and how much time has passed me by. I think american culture really plays a role in that because we’re always taught to measure time through productivity and achievements so if we havent amounted to anything we feel like time slows or stops on us like we’re stuck and stagnant.”</p></blockquote></details></div>
+        <div class="notes"><div><h5>What I learned</h5>Measuring time by achievement turns it into pressure. Falling behind makes time feel like it has stopped.</div><div><h5>How it shaped the design</h5>This is why the final version has no tasks and no deadlines. Its ending measures only the time you spent being present.</div></div>
+      </article>
+      <article class="iv rv">
+        <div class="who"><span class="no">03</span><h4>Gulnoor</h4><p>My housemate</p><p>Spoke about the Nanakshahi calendar and seasons in Punjab</p></div>
+        <div><p class="pull">My brain organizes time into visual blocks rather than actual dates.</p>
+          <details><summary>Full response</summary><blockquote><p>“to be honest time is kind of distorted in my head. i think of it more in terms of seasons than months and even throughout the day i associate time with how much light there is outside. its almost like my brain organizes time into visual blocks rather than actual dates. like 2 to 4 pm is peak white daylight and 6 pm is when the light starts shifting and everything feels like its getting darker. im a very visual person so maybe thats why.”</p><p>“i also literally categorize months into blocks in my head. january february march are all just cold. june and july are peak hot. august is pleasant. and then september through december are just cold and dark. its kind of weird because the first few months of the year feel really slow and drawn out to me but after september its literally just a swoosh. september october november december done.”</p><p>“culturally its interesting because sikhs have a different calendar called the nanakshahi calendar which is different from the usual gregorian calendar that we follow. it has its own months like poh mah which falls around mid december to mid january and is associated with peak winter and the coldest part of the year in punjab. the months are tied more to seasons and natural changes throughout the year. so i think that influences how i perceive time too because im used to thinking of it in terms of what season or mah it is rather than just what month it is on a calendar.”</p></blockquote></details></div>
+        <div class="notes"><div><h5>What I learned</h5>Time can be read from light and season, and whole cultures keep calendars tied to nature instead of numbered months.</div><div><h5>How it shaped the design</h5>Inside each clock, a live line reads the time the way that culture did: Egyptian night hours, Chinese double hours, Korean night watches, all based on where the sun really is right now.</div></div>
+      </article>
+      <article class="iv rv">
+        <div class="who"><span class="no">04</span><h4>Amy</h4><p>A friend</p><p>Spoke about Japanese ideas of temporary beauty</p></div>
+        <div><p class="pull">I see time as something that flows almost like water.</p>
+          <details><summary>Full response</summary><blockquote><p>“I see time as something that flows almost like water. You cant stop it and nothing stays exactly the same so mentally i notice time more through changes in nature and seasons. I think japanese cultural ideas about appreciating temporary beauty has influenced that so something doesnt have to last forever to be meaningful. Time is just something you appreciate as it comes and goes.”</p><p>My note at the time: “omg same. my concept is already this tbh.”</p></blockquote></details></div>
+        <div class="notes"><div><h5>What I learned</h5>Someone else saw time exactly as water, and found meaning in what doesn't last.</div><div><h5>How it shaped the design</h5>The whole piece became one river. A single drop travels it and falls away at the end, there for a moment and then gone.</div></div>
+      </article>
+    </div>
+    <div class="themes rv" aria-label="Themes across the interviews">
+      <div><span class="w">01</span><h4>Time as a line</h4><p>Something we move along, not something we control.</p></div>
+      <div><span class="w">02</span><h4>Time as nature</h4><p>Read from light, seasons and change rather than dates.</p></div>
+      <div><span class="w">03</span><h4>Time as pressure</h4><p>Measured by achievement, so falling behind feels like being stuck.</p></div>
+      <div><span class="w">04</span><h4>Time as a gift</h4><p>Given to us, flowing like water, meaningful because it passes.</p></div>
+    </div>
+    <div class="insight rv"><span class="label">Synthesis</span><p class="lede" style="margin:0 auto;font-size:clamp(22px,2.2vw,30px)">Every participant tied time to something beyond the clock: prayer, daylight, the seasons, water. The one who described it in terms of output felt trapped by it. That finding moved the project away from measuring time and toward revealing it.</p></div>
+
+    <div class="chapter rv"><span class="label">B · Cultural time</span><h3>Five cultures that measured time with water</h3></div>
+    <p class="lede rv" style="margin-bottom:60px">The water clock appears in nearly every early civilization. Aevum continues that lineage: a contemporary version of an instrument humanity has built again and again.</p>
+
+    <article class="featured rv" id="louhu">
+      <div>
+        <span class="badge">Key example · inspired the project</span>
+        <p class="han" lang="zh">漏壶</p>
+        <p class="pin">lòu hú, the “leaking pot”</p>
+        <p>The Chinese water clock. Water flows from one container into another at a steady rate, and the level of the water, or the amount collected, tells you the time. A related name, 漏刻 (lòu kè), adds 刻, a traditional unit of time of about fifteen minutes.</p>
+        <div class="flow" aria-label="How a multi-tier water clock works"><span>Reservoir</span><i>→</i><span>Tier</span><i>→</i><span>Tier</span><i>→</i><span>Collecting vessel</span><i>→</i><span>Float rises · time is read</span></div>
+        <ul>
+          <li>By the Western Han dynasty (around 200 BCE), the clepsydra was serious imperial technology. The historian Sima Qian mentions water clocks in the <i>Shiji</i>.</li>
+          <li>From the Eastern Han (25–220 CE) on, water clocks were standard equipment in the imperial palace and provincial offices.</li>
+          <li>By the Tang dynasty (618–907 CE), palace clepsydras had as many as four tiers, and their markings were standardized so every clepsydra in the empire gave the same reading, checked against sundials and the stars.</li>
+          <li>In the 11th century, Su Song (苏颂, 1020–1101) built the most spectacular one: a clock tower driven by a water wheel. It became chapter four of my app.</li>
+        </ul>
+        <p class="quote" style="font-size:23px;margin:8px 0 26px">The clepsydra was not a single instrument. It was a network.</p>
+        <dl class="fdl">
+          <dt>What I learned</dt><dd>Time could be measured by water moving between containers, and a whole empire could share one time by agreeing on how to read the water.</dd>
+          <dt>How it shaped my design</dt><dd>Water moving between containers became the heart of the project: first as water dripping and collecting through the day in my planner, then as one river flowing through six clocks in Aevum.</dd>
+          <dt>Sources</dt><dd><a href="https://www.jaiewrites.com/ancient-water-clock/" target="_blank" rel="noopener">The ancient Chinese water clock</a> · images from my research collection</dd>
+        </dl>
+      </div>
+      <div class="gal">
+        <figure class="frame"><img class="zoom" src="assets/img/research/chinese-bronze-louhu.jpg" alt="Four bronze vessels on stepped white plinths in a museum, each draining into the one below: a multi-tier Chinese clepsydra." data-cap="A multi-tier bronze Chinese clepsydra in a museum. Each vessel drains into the one below."></figure>
+        <figure class="frame"><img class="zoom" src="assets/img/research/chinese-clepsydra-drawing.jpg" alt="A historical woodblock drawing of a multi-tier Chinese water clock, its tanks labelled 夜天池, 日天池, 平壺, 萬分壺 and 水海." data-cap="A historical drawing of a multi-tier water clock. The tanks are labelled 夜天池 (night reservoir), 日天池 (day reservoir), 平壺 (levelling vessel), 萬分壺 (ten-thousand-part vessel) and 水海 (water sea)."></figure>
+        <figure class="frame wide"><img class="zoom" src="assets/img/research/su-song-drawings.jpg" alt="Two drawings from Su Song's treatise: his clock tower, and the water wheel and gearing that drove it." data-cap="Su Song's astronomical clock tower (left) and its water-wheel mechanism (right), from his treatise."></figure>
+        <figure class="frame" style="grid-column:1/-1;aspect-ratio:16/10"><img class="zoom" src="assets/img/research/su-song-replica.jpg" alt="A full-scale wooden reconstruction of Su Song's clock tower inside a museum hall." data-cap="A full-scale reconstruction of Su Song's clock tower."></figure>
+      </div>
+      <div class="korea">
+        <figure class="frame"><img class="zoom" src="assets/img/research/jagyeongnu-remains.jpg" alt="Four photographs of tall bronze water vessels decorated with dragons, the surviving parts of the Joseon palace water clock." data-cap="Surviving vessels of the Joseon palace water clock, decorated with dragons."></figure>
+        <div><span class="label">Neighbouring tradition · Korea, 1434</span><h4 class="it" style="font-size:34px;margin:10px 0 12px;line-height:1.05">Jagyeongnu, the self-striking water clock</h4><p>Made by Jang Yeong-sil on King Sejong's order. Water poured into the largest bronze vessel and stepped down into long tanks; as the level rose, a floating rod released balls that set off a bell, a gong and a drum, and a wooden figure held up the hour. It kept the standard time of the Joseon dynasty. Its surviving parts are held by the National Palace Museum of Korea in Seoul.</p><p class="cap">Source: <a href="https://superscout.co/innovation/jagyeongnu-self-striking-water-clock" target="_blank" rel="noopener">superscout.co</a></p></div>
+      </div>
+    </article>
+
+    <div class="cultures">
+      <article class="cult rv">
+        <figure class="frame"><img class="zoom" src="assets/img/research/karnak-clepsydra.jpg" alt="The Clepsydra of Karnak: a flowerpot-shaped alabaster bowl carved with registers of figures and hieroglyphs." data-cap="The Clepsydra of Karnak, made under Amenhotep III."></figure>
+        <div class="era"><h4>Egypt</h4><span class="mono">c. 1400 BCE</span></div>
+        <p class="name">The Clepsydra of Karnak</p>
+        <p>The oldest known water clock. A stone bowl slowly emptied through a small hole, marking the hours of the night. Inside are 12 carved columns of marks for the night hours; the water left through a hole at the bottom, under the carved figure of a seated baboon.</p>
+        <dl class="fdl"><dt>What I learned</dt><dd>Water was first trusted with the hours when nothing else could be seen: at night.</dd><dt>Relevance</dt><dd>It opens my app as chapter one, “The night hours.”</dd><dt>Source</dt><dd><a href="https://egypt-museum.com/clepsydra-of-karnak/" target="_blank" rel="noopener">The Egyptian Museum</a></dd></dl>
+      </article>
+      <article class="cult rv">
+        <figure class="frame"><img class="zoom" src="assets/img/research/athens-klepsydra.jpg" alt="The Athenian law-court klepsydra: a plain clay jar inscribed ANTIOCHIDOS and XX drains through a spout into a second jar below." data-cap="The Athenian law-court klepsydra, inscribed with the name of the tribe Antiochis."></figure>
+        <div class="era"><h4>Ancient Greece</h4><span class="mono">5th c. BCE</span></div>
+        <p class="name">The klepsydra, the “water thief”</p>
+        <p>It timed speeches in the law courts of Athens. Two vessels: the upper one, full of water, had a small bronze-lined outlet at the bottom, and the speaker could talk until it had emptied into the vessel below.</p>
+        <dl class="fdl"><dt>What I learned</dt><dd>Water could make time fair: every speaker got the same amount.</dd><dt>Relevance</dt><dd>Chapter two, “The water thief.” Its jars are plain clay, like this one.</dd><dt>Source</dt><dd><a href="https://ancient-greece.org/28/" target="_blank" rel="noopener">ancient-greece.org</a>, <a href="http://odysseus.culture.gr/h/4/eh430.jsp?obj_id=10322" target="_blank" rel="noopener">Odysseus, Hellenic Ministry of Culture</a></dd></dl>
+      </article>
+      <article class="cult rv">
+        <div class="typecard" role="img" aria-label="The Persian word fenjan, written in Persian script"><span class="fa" lang="fa">فنجان</span><span class="ph">fenjan</span></div>
+        <div class="era"><h4>Persia</h4><span class="mono">fenjan</span></div>
+        <p class="name">The fenjan, or pengan</p>
+        <p>A small copper bowl with a tiny hole floated in a larger pot until it filled and sank. A timekeeper, the <i>miraab</i>, lifted it out, emptied it, and dropped a bead or cut a notch for each cycle. It measured each farmer's share of irrigation water from the underground canals.</p>
+        <dl class="fdl"><dt>What I learned</dt><dd>Time could be a way of sharing something precious, here water itself, fairly.</dd><dt>Relevance</dt><dd>The sinking bowl reappears inside al-Jazari's elephant clock, chapter five.</dd><dt>Source</dt><dd><a href="https://www.atlasobscura.com/articles/object-of-intrigue-ancient-persian-water-clocks" target="_blank" rel="noopener">Atlas Obscura</a>, <a href="https://www.historyofinformation.com/detail.php?id=3067" target="_blank" rel="noopener">History of Information</a></dd></dl>
+      </article>
+      <article class="cult rv">
+        <figure class="frame"><img class="zoom" src="assets/img/research/ghati-yantra.jpg" alt="A ghaṭī-yantra: a small copper bowl floating inside a larger brass basin of water." data-cap="A ghaṭī-yantra: the small bowl fills through a hole in its base and sinks."></figure>
+        <div class="era"><h4>India</h4><span class="mono">1 ghaṭī = 24 min</span></div>
+        <p class="name">The ghaṭī-yantra</p>
+        <p>A perforated copper or bronze bowl floated in a larger vessel until it filled and sank, marking 24 minutes, one-sixtieth of a day. Its sinking was often marked with a gong, a drum or a conch, and the word survives: in many Indian languages <i>ghari</i> means a clock or watch.</p>
+        <dl class="fdl"><dt>What I learned</dt><dd>A unit of time and an object can share a name; the bowl became the word for clock.</dd><dt>Relevance</dt><dd>Another sinking bowl, and another clock that announced itself with sound.</dd><dt>Source</dt><dd><a href="https://centerforcontemplativeresearch.org/story/what-is-ghatika/" target="_blank" rel="noopener">Center for Contemplative Research</a>, <a href="https://www.cambridge.org/core/journals/journal-of-the-royal-asiatic-society/article/abs/xii-the-ancient-indian-waterclock/967F666B71590D20523E20478B0AF429" target="_blank" rel="noopener">JRAS</a></dd></dl>
+      </article>
+    </div>
+
+    <div class="chapter rv"><span class="label">C · Visual research</span><h3>My Are.na board</h3></div>
+    <div class="arena rv">
+      <figure class="frame"><img class="zoom" src="assets/img/arena/arena-board.jpg" alt="My Are.na board: clocks that spiral, melt and open into light, beside historical water clocks from Persia, Korea and China." data-cap="My Are.na board."></figure>
+      <div>
+        <p class="lede" style="font-size:clamp(21px,2vw,27px)">The board holds two kinds of time: how it is imagined, in clocks that spiral, melt and open into light, and how it was kept, in the water clocks of Persia, Korea and China.</p>
+        <p class="dim">The first set shaped the look of the app: dark, luminous, always moving. The second set became its subject.</p>
+        <a class="btn solid" href="https://www.are.na/ui-ux-uc-davis-v4s7pns60my/aevum-the-flow-of-time" target="_blank" rel="noopener">View the full Are.na board <span class="a">↗</span></a>
+        <div class="qr"><canvas id="qrCanvas" role="img" aria-label="QR code that opens my Are.na board"></canvas><div><p style="margin:0 0 6px">Scan to open the board on a phone.</p><p class="mono" id="qrUrl" style="font-size:12.5px;color:var(--faint);word-break:break-all;margin:0"></p></div></div>
+      </div>
+    </div>
+    <div class="arena-themes"><div class="theme rv"><div><h4>Historical timekeeping</h4><p>The objects themselves. These became the clocks of the river.</p></div><div class="g"><figure style="flex:0.727"><img class="zoom" src="assets/img/arena/hist-manuscript.jpg" alt="A manuscript painting of a water clock with automaton figures." data-cap="A manuscript painting of a water clock with automaton figures." loading="lazy" width="410" height="564"><figcaption>A manuscript painting of a water clock with automaton figures</figcaption></figure><figure style="flex:1.329"><img class="zoom" src="assets/img/arena/hist-korea-reconstruction.jpg" alt="A museum reconstruction of Korea's self-striking water clock." data-cap="A museum reconstruction of Korea's self-striking water clock." loading="lazy" width="566" height="426"><figcaption>A museum reconstruction of Korea's self-striking water clock</figcaption></figure><figure style="flex:1.497"><img class="zoom" src="assets/img/arena/hist-vessels-pavilion.jpg" alt="Bronze water vessels on dragon-carved stone stands." data-cap="Bronze water vessels on dragon-carved stone stands." loading="lazy" width="566" height="378"><figcaption>Bronze water vessels on dragon-carved stone stands</figcaption></figure><figure style="flex:1.780"><img class="zoom" src="assets/img/arena/hist-china-drawing.jpg" alt="A Chinese ink drawing of a tiered water clock." data-cap="A Chinese ink drawing of a tiered water clock." loading="lazy" width="566" height="318"><figcaption>A Chinese ink drawing of a tiered water clock</figcaption></figure></div></div><div class="theme rv"><div><h4>Water and movement</h4><p>Time that bends, melts and flows: the reason the app moves like water instead of ticking.</p></div><div class="g"><figure style="flex:1.993"><img class="zoom" src="assets/img/arena/water-flowing-watch.jpg" alt="A pocket watch dissolving into ribbons of glass." data-cap="A pocket watch dissolving into ribbons of glass." loading="lazy" width="566" height="284"><figcaption>A pocket watch dissolving into ribbons of glass</figcaption></figure><figure style="flex:1.791"><img class="zoom" src="assets/img/arena/water-melted-clocks.jpg" alt="Clock faces melting into one another." data-cap="Clock faces melting into one another." loading="lazy" width="566" height="316"><figcaption>Clock faces melting into one another</figcaption></figure><figure style="flex:2.378"><img class="zoom" src="assets/img/arena/water-spiral-face.jpg" alt="A clock face spiralling inward." data-cap="A clock face spiralling inward." loading="lazy" width="566" height="238"><figcaption>A clock face spiralling inward</figcaption></figure></div></div><div class="theme rv"><div><h4>Night, light and rhythm</h4><p>Light against darkness: the app's palette and the glow of every particle.</p></div><div class="g"><figure style="flex:1.791"><img class="zoom" src="assets/img/arena/night-spiral-light.jpg" alt="Hours spinning around a burst of light." data-cap="Hours spinning around a burst of light." loading="lazy" width="566" height="316"><figcaption>Hours spinning around a burst of light</figcaption></figure><figure style="flex:0.996"><img class="zoom" src="assets/img/arena/night-portal.jpg" alt="A clock opening onto a river of light." data-cap="A clock opening onto a river of light." loading="lazy" width="566" height="568"><figcaption>A clock opening onto a river of light</figcaption></figure><figure style="flex:0.996"><img class="zoom" src="assets/img/arena/night-figure-clock.jpg" alt="A figure standing before a giant clock." data-cap="A figure standing before a giant clock." loading="lazy" width="566" height="568"><figcaption>A figure standing before a giant clock</figcaption></figure></div></div></div>
+  </div>
+</section>
+
+<!-- ======================= 04 · IDEAS ======================= -->
+<section id="ideas" data-n="04">
+  <div class="wrap">
+    <div class="head rv"><div><p class="n">04</p><h2>Ideas</h2></div><p class="aside">The concept I developed, first as I wrote it in the Are.na workshop, then as my first prompt, then as the project statement.</p></div>
+    <article class="selected rv">
+      <div class="txt"><span class="badge">Selected concept</span><p class="no" style="margin-top:18px">01</p><h4>The melting clock</h4><p class="orig">An interface of a melting clock that shows you your day/schedule dripping away as everything’s scheduled time/event passes its time whether its been checked off or not. It shows you how your time will pass despite what you’ve actually done with it. It functions as a visual reminder of your time throughout that day. It can either feel like a friendly reminder or a sense of pressure to actually be productive and not waste and rot your day away.</p><p class="cap">Original concept paragraph, Are.na workshop</p></div>
+      <figure class="frame"><img class="zoom" src="assets/img/process/p1-persistence-of-hours.jpg" alt="The first version of the concept: a soft, melting clock face in warm beige with Roman numerals." data-cap="The first interface built from the concept."></figure>
+    </article>
+    <div class="evol">
+      <article class="concept rv"><span class="no">02</span><h4>The first prompt</h4><p class="orig">“Make an interface of a melting clock that shows you your day/schedule dripping away as everything’s scheduled time/event passes its time whether its been checked off or not. It shows you how your time will pass despite what you’ve actually done with it. It functions as a visual reminder of your time throughout that day. It can either feel like a friendly reminder or a sense of pressure to actually be productive and not waste and rot your day away. Reference my board”</p><p class="cap">The concept, handed over as the prompt that started the app.</p></article>
+      <article class="concept rv"><span class="no">03</span><h4>The project statement</h4><p class="orig">I created my project, Tempus Fluit as a modern take on traditional water clocks that allow people to visually see time passing throughout their day. As time passes, water droplets slowly form and fall into a glass container, which represents the flow of time and the tasks planned for that day. Users can organize their daily tasks and check them off as they go. My goal is to help people manage their time while also encouraging them to be more present and see time as something that flows naturally instead of something they’re constantly racing against.</p><p class="cap">Written while the app was still a planner. <i>Tempus fluit</i>, “time flows,” was an earlier name; the project is now Aevum.</p></article>
+    </div>
+    <div class="why rv">
+      <div><h5>Which I chose</h5><p>The melting clock: a water clock that shows time as water moving, not as numbers.</p></div>
+      <div><h5>Why</h5><p>It was the only idea that answered my own problem, making time visible, instead of adding another tool for counting it.</p></div>
+      <div><h5>How it connects to my research</h5><p>Amy described time as “something that flows almost like water,” and every culture I studied had trusted water to keep its time.</p></div>
+      <div><h5>Why it was worth developing</h5><p>It could grow. A single dripping clock became a planner, then a river, then three thousand years of history.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 · DESIGN PROCESS ======================= -->
+<section id="process" data-n="05">
+  <div class="wrap">
+    <div class="head rv"><div><p class="n">05</p><h2>Design Process</h2></div><p class="aside">Designed through writing and prompting. Each version came from a prompt, a critique of the result, and a decision about what to keep. Prompts are edited lightly for clarity.</p></div>
+    <p class="lede rv">The project lived three lives, each one growing out of what the last one taught me.</p>
+    <div class="lives rv">
+      <a href="#phase-1"><span class="no">01</span><h4>A water clock for the day</h4><p>A planner in which water drips and collects as the day passes.</p></a>
+      <a href="#phase-2"><span class="no">02</span><h4>A river of moments</h4><p>A personal timeline of milestones drawn in living light.</p></a>
+      <a href="#phase-3"><span class="no">03</span><h4>A history of water clocks</h4><p>After critique: six water clocks as six chapters of one river.</p></a>
+    </div>
+
+    <div class="phase" id="phase-1">
+      <div class="ph-head rv"><span class="label">Life one</span><div><h3>A water clock for the day</h3><p>The first app imagined the day as a melting clock: tasks became drops that fell as their time arrived, beside a daily list, weekly progress and personal settings. It went through more than ten versions.</p></div></div>
+      <div class="steps">
+        <div class="step rv"><span class="v">v1</span><h4>The persistence of hours</h4><div class="row"><div class="pair"><figure><div class="frame"><img class="zoom" src="assets/img/process/p1-persistence-of-hours.jpg" alt="The first version, The Persistence of Hours: a soft, melting clock face in warm beige with Roman numerals, and a Friendly or Pressure toggle." data-cap="The Persistence of Hours: the first version."></div><span class="tag">First version</span></figure><figure><div class="frame"><img class="zoom" src="assets/img/process/p1-melting-cube.jpg" alt="A melting clock draped over a pink cube, with a Today task list and coins of fallen drops on the floor." data-cap="A melting clock over a cube: each task is a drop that falls when its time is up."></div><span class="tag">Tasks as drops</span></figure></div>
+          <div class="notes"><dl><dt>Idea</dt><dd>Each task is a drop that swells while its time runs and falls when the time is up, checked off or not.</dd><dt>What changed</dt><dd>The flat, illustrated clock became a three-dimensional melting object with the day's tasks hanging from it.</dd><dt>Research link</dt><dd>Time shown as water collecting, not numbers counting down.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">v2–5</span><h4>A clock worth looking at</h4><div class="row"><figure class="solo"><div class="frame"><img class="zoom" src="assets/img/process/p1-clock-1022.jpg" alt="A chrome-and-ivory clock glowing in a ring of light over dark water, with completed tasks hanging below it." data-cap="A cleaner clock face over water, with tasks marked below it."></div></figure>
+          <div class="notes"><p class="prompt">The inside of the clock looks blurry; please sharpen it. I'd also like to add a feature: a panel that opens in the center of the interface and shows the full details of any event added to the clock.</p><dl><dt>What changed</dt><dd>A sharper clock face, completed tasks shown as markers below it, and a centered panel for each event's details.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">v6–9</span><h4>Today's flow</h4><div class="row"><figure class="solo"><div class="frame"><img class="zoom" src="assets/img/process/p1-todays-flow.jpg" alt="A melting pocket watch hanging over a dusk horizon, framed by an arc marking morning, noon, afternoon, evening and night, with a Today's Flow list and a measuring vessel filling below." data-cap="Today's Flow: the day as an arc from morning to night, with water collecting in a measuring vessel."></div></figure>
+          <div class="notes"><p class="prompt">I love this direction, with a few refinements. The clock's colors should complement one another: keep the chrome and ivory, which are essential, and choose the remaining colors carefully. In the menu, the option text blends into its background, so increase the contrast until it stands out.</p><dl><dt>What changed</dt><dd>A chrome and ivory palette, an arc that reads the day from morning to night, and a measuring vessel that fills as the day passes.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">v10</span><h4>Light and water</h4><div class="row"><div class="pair"><figure><div class="frame"><img class="zoom" src="assets/img/process/p1-attempt-10a.jpg" alt="Version ten in daylight: a hanging pocket watch above rippling water in pale blue light, beside the Today list." data-cap="Version ten, day."></div><span class="tag">Day</span></figure><figure><div class="frame"><img class="zoom" src="assets/img/process/p1-attempt-10b.jpg" alt="Version ten at night: the same hanging watch over dark water at dusk." data-cap="Version ten, night."></div><span class="tag">Night</span></figure></div>
+          <div class="notes"><dl><dt>What changed</dt><dd>Photographs of water and light guided a softer scene, in day and night versions.</dd><dt>Why I moved on</dt><dd>It was polished, but it was still a productivity tool, and my interviews kept pointing to productivity as the source of pressure. I wanted the next version to feel like an experience rather than a planner.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">→</span><h4>The turn: the year in water</h4><div class="row"><figure class="solo"><div class="frame"><img class="zoom" src="assets/img/process/p1-year-in-water.jpg" alt="The Year in Water: a wide night scene with glowing water along the bottom and a field of stars marking the months." data-cap="The Year in Water: the last version before the change of direction."></div></figure>
+          <div class="notes"><p class="prompt">I like this aesthetic, but let's move away from logging the day toward a milestone-based approach that captures meaningful moments in a life. The design still feels generic and doesn't reach the quality I'm after. Push it further, use code wherever it helps, and match the standard of my reference videos.</p><dl><dt>What changed</dt><dd>The planner ended here. The next life of the project started from moments instead of tasks.</dd></dl></div></div></div>
+      </div>
+    </div>
+
+    <div class="phase" id="phase-2">
+      <div class="ph-head rv"><span class="label">Life two</span><div><h3>A river of moments</h3><p>Working title: The Melting Day. A scrolling river of light in which milestones from my life became living forms (a moon over water, a storm, lanterns, koi, a jellyfish), each with its own sound, and a tunnel that flew through them all.</p></div></div>
+      <figure class="board rv"><div class="frame" style="aspect-ratio:1642/412"><img class="zoom" src="assets/img/process/phase2-board-full.jpg" alt="My process board from the last planner version to the final design: reference videos, the first particle designs, three options, typography rounds, the tunnel, and the prompts that led to the latest water clock designs." data-cap="My process board, from the last planner version to the latest designs. Part of this history was lost when my computer crashed."></div><figcaption class="cap">Process board, from the year in water to the latest designs · click to enlarge</figcaption></figure>
+      <div class="steps">
+        <div class="step rv"><span class="v">2.1</span><h4>Moments made of light</h4><div class="row"><div class="pair"><figure><div class="frame"><img class="zoom" src="assets/img/process/storm-year.jpg" alt="A storm cloud of white particles over a dark stream, standing for a difficult year." data-cap="A storm for a difficult year."></div></figure><figure><div class="frame"><img class="zoom" src="assets/img/process/moon-tide.jpg" alt="A large particle moon over glowing blue water." data-cap="The moon over the tide."></div></figure></div>
+          <div class="notes"><p class="prompt">The transitions feel choppy. Keep the same camera angles and composition, but make the motion smooth.</p><dl><dt>What changed</dt><dd>The camera's flight into each moment was rebuilt to ease in and out instead of stuttering.</dd><dt>Why</dt><dd>The motion had to feel calm, never dizzying.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">2.2</span><h4>Typography with character</h4><div class="row"><figure class="solo"><div class="frame"><img class="zoom" src="assets/img/process/type-card.jpg" alt="A moment card with the headline Met my current best friend set in an elegant serif." data-cap="A moment card from the typography rounds."></div></figure>
+          <div class="notes"><p class="prompt">Let's refine the typography. I want typefaces with real character, not ones that feel generic or machine-made. Give me several options to choose from.</p><dl><dt>What changed</dt><dd>Several rounds of type options led to the final set: Bodoni Moda italic, Brygada 1918, Ysabeau SC and Xanh Mono.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">2.3</span><h4>The critique</h4><div class="row"><figure class="solo"><div class="frame"><img class="zoom" src="assets/img/process/left-for-college.jpg" alt="A moment called Left for college: a particle moon over a dim stream." data-cap="The personal timeline just before the critique."></div></figure>
+          <div class="notes"><p class="prompt">The river should be something to scroll through and experience, not something to add to. Let's refocus it on the history of water clocks.</p><dl><dt>What changed</dt><dd>The subject moved from my own moments to the history of water clocks. The personal version was saved separately.</dd><dt>Research link</dt><dd>It brought the project back to the water clocks of my cultural research.</dd></dl></div></div></div>
+      </div>
+    </div>
+
+    <div class="phase" id="phase-3">
+      <div class="ph-head rv"><span class="label">Life three</span><div><h3>A history of water clocks</h3><p>Six water clocks became six chapters of one river. Every design was checked against its historical reference, every fact cross-checked, and every interaction made obvious to a first-time visitor.</p></div></div>
+      <div class="steps">
+        <div class="step rv"><span class="v">3.1</span><h4>Accuracy first</h4><div class="row"><div class="pair"><figure><div class="frame"><img class="zoom" src="assets/img/process/history-elephant-early.jpg" alt="An early version of the elephant clock in particles beside its chapter text." data-cap="The elephant clock, early."></div><span class="tag">Before</span></figure><figure class="after"><div class="frame"><img class="zoom" src="assets/img/final/clock-elephant.jpg" alt="The final elephant clock in gold particles: an elephant carrying a tower with a dome, a phoenix, falcons and dragons." data-cap="The elephant clock, final."></div><span class="tag">After</span></figure></div>
+          <div class="notes"><p class="prompt">Before going further, confirm that the elephant clock is historically real. I don't want any inaccurate information: cross-reference my research and verify everything independently.</p><p class="prompt">The elephant clock is missing the dragon's mouth, the bird needs refinement, and the composition feels overwhelming. Simplify it and match its historical reference.</p><dl><dt>What changed</dt><dd>Every chapter was checked against museum and academic sources. The elephant gained true dragon heads and a phoenix and was simplified; Su Song's tower gained its five tiers of doors.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">3.2</span><h4>Learning by zooming in</h4><div class="row"><div class="pair"><figure><div class="frame"><img class="zoom" src="assets/img/final/ui-chapter-elephant.jpg" alt="The elephant clock chapter, with small glowing points marking the parts that can be explored." data-cap="Glowing points mark each part."></div><span class="tag">Explore</span></figure><figure class="after"><div class="frame"><img class="zoom" src="assets/img/final/ui-part-falcon.jpg" alt="Zoomed into the falcon and dragon of the elephant clock, with a short explanation." data-cap="Zoomed into the falcon and the dragon."></div><span class="tag">Zoomed in</span></figure></div>
+          <div class="notes"><p class="prompt">Let's make the experience educational. Viewers should be able to click on parts of each design, zoom in, read a short explanation and look around, for every clock and every important component.</p><dl><dt>What changed</dt><dd>31 parts across the six clocks now open with a slow zoom and an explanation, and can be explored by dragging.</dd><dt>Worked / didn't</dt><dd>The first version turned the screen white and the zoom felt dizzying. Both were fixed, and a clear “Zoom out” button was added.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">3.3</span><h4>When accuracy fights clarity</h4><div class="row"><div class="pair"><figure><div class="frame"><img class="zoom" src="assets/img/process/history-baboon-v3.jpg" alt="A glowing seated figure above the Karnak outlet that reads more like a person than a baboon." data-cap="The baboon that read as a person."></div><span class="tag">Before</span></figure><figure class="after"><div class="frame"><img class="zoom" src="assets/img/final/part-karnak-djed.jpg" alt="The final Karnak bowl, zoomed in on the carved djed pillar above the outlet." data-cap="The djed pillar."></div><span class="tag">After</span></figure></div>
+          <div class="notes"><dl><dt>What changed</dt><dd>The real Karnak bowl shows a baboon of Thoth seated on a djed pillar above its outlet. Every rendering of the baboon read as a person, so the final shows the carved pillar and describes the baboon in text.</dd><dt>What I learned</dt><dd>Being accurate also means not showing something that misleads.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">3.4</span><h4>Closer to the real objects</h4><div class="row"><div class="pair"><figure><div class="frame"><img class="zoom" src="assets/img/process/history-athens-painted.jpg" alt="The earlier Athens jars, with a dark painted band that looked like holes." data-cap="Painted jars."></div><span class="tag">Before</span></figure><figure class="after"><div class="frame"><img class="zoom" src="assets/img/final/clock-athens.jpg" alt="The final Athens jars in solid glowing clay, water arcing from the upper jar to the lower." data-cap="Plain clay jars."></div><span class="tag">After</span></figure></div>
+          <div class="notes"><dl><dt>What changed</dt><dd>A painted band made the jars look hollow. The surviving jar from the Athenian Agora is plain clay, so the final jars are plain.</dd></dl></div></div></div>
+        <div class="step rv"><span class="v">3.5</span><h4>Sound and the ending</h4><div class="row"><div class="stack"><div class="pair"><figure><div class="frame"><img class="zoom" src="assets/img/process/history-ending-v1.jpg" alt="The first ending: centered text and bullet points under a falling drop." data-cap="The first ending."></div><span class="tag">Before</span></figure><figure class="after"><div class="frame"><img class="zoom" src="assets/img/final/ui-ending.jpg" alt="The final ending: the title Your time, in water, above a timer and three comparisons." data-cap="The final ending."></div><span class="tag">After</span></figure></div>
+          <figure class="scoremap"><div class="frame"><img class="zoom" src="assets/img/process/score-arc-karnak.png" alt="The structure of the Karnak score over its eight chords: the voice throughout; the harp in the quiet opening; strings growing louder chord by chord; a heartbeat drum, the choir and high strings, and a cello entering as the hall fills; then the harp returning as it falls away." data-cap="The Karnak score, chord by chord: quiet, the hall fills, it falls away."></div><figcaption class="cap">The Karnak score over its eight chords. Every clock’s piece follows the same arc in its own instruments.</figcaption></figure></div><div class="notes"><p class="prompt">The sound for each design should feel haunting yet beautiful, while still corresponding to each design's mechanism. Make each clock sound distinct from the others.</p><p class="prompt">The music in each design should be emotional and immersive, so the viewer feels captivated inside the scene, with a surround feel.</p><dl><dt>What changed</dt><dd>Each clock got its own score: eight chords that build and resolve, a melody on an instrument of its era, and a swell where strings and choir fill the hall, recorded in surround. The lines between chapters became one poem, and the ending a title card.</dd><dt>Worked / didn't</dt><dd>Sound took the most rounds. Early versions sounded synthetic and busy, and building the music live made the app stutter; recording it ahead of time fixed both.</dd></dl></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 06 · THE APP ======================= -->
+<section id="app" data-n="06">
+  <div class="wrap">
+    <div class="head rv"><div><p class="n">06</p><h2>The App</h2></div><p class="aside">Aevum, final version. Runs in any modern browser, on desktop and on a phone.</p></div>
+    <div class="reel rv" style="grid-template-columns:1fr">
+      <div>
+        <p class="lede" style="max-width:30ch">A river of light runs through three thousand years. Six water clocks rise out of it, and the river ends with your own time.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:30px"><a class="btn solid" href="app/index.html" target="_blank" rel="noopener">Open the live app <span class="a">↗</span></a><a class="btn" href="app/index.html?present" target="_blank" rel="noopener">Presentation mode <span class="a">↗</span></a></div>
+      </div>
+    </div>
+    <figure class="rivermap rv">
+      <div class="frame"><img class="zoom" src="assets/img/final/river-overview.jpg" alt="The whole river from far away: one stream of light running top to bottom through all six water clocks, from the Karnak bowl at the top to the Korean clock at the bottom." data-cap="The whole river, zoomed out: all six clocks in order."></div>
+      <ol class="legend" aria-label="The clocks along the river, top to bottom">
+        <li style="top:6.4%"><span class="mono">1375 BCE</span><b>The night hours</b><i>Karnak, Egypt</i></li>
+        <li style="top:24.4%"><span class="mono">430 BCE</span><b>The water thief</b><i>Athens</i></li>
+        <li style="top:42%"><span class="mono">270 BCE</span><b>The clock that kept itself</b><i>Alexandria</i></li>
+        <li style="top:58.9%"><span class="mono">1088</span><b>A tower that ran on water</b><i>Kaifeng, China</i></li>
+        <li style="top:75.6%"><span class="mono">1206</span><b>The elephant clock</b><i>Anatolia</i></li>
+        <li style="top:92.2%"><span class="mono">1434</span><b>The clock that rang itself</b><i>Seoul, Korea</i></li>
+      </ol>
+      <figcaption class="cap">The whole river, zoomed out. Below the last clock, the river ends with your own time.</figcaption>
+    </figure>
+
+    <div class="chapter rv"><span class="label">How it works</span><h3>One river, six clocks, your time</h3></div>
+    <div class="tour">
+      <figure class="w rv"><div class="frame" style="aspect-ratio:16/8"><img class="zoom" src="assets/img/final/ui-stream-karnak.jpg" alt="The river of light running down the screen through the Karnak bowl, titled The night hours, 1375 BCE." data-cap="The river, arriving at the first clock."></div><figcaption><b>01</b><span><i>Scroll the river</i>A single stream of water runs through history. Each clock rises out of it, with its year in the corner.</span></figcaption></figure>
+      <figure class="rv"><div class="frame"><img class="zoom" src="assets/img/final/ui-stream-bridge.jpg" alt="Between two clocks, a line of text reads At Karnak, water measured the dark. In Athens, it learned to measure a voice, beside the bright drop travelling down the river." data-cap="A line of the story between two clocks."></div><figcaption><b>02</b><span><i>Follow the drop</i>One drop travels the whole river. Between clocks, a line of verse links each invention to the next.</span></figcaption></figure>
+      <figure class="rv"><div class="frame"><img class="zoom" src="assets/img/final/ui-chapter-run.jpg" alt="Inside the elephant clock chapter: its story on the left and the clock on the right, set running, with glowing points on the parts you can explore." data-cap="Inside a chapter: the elephant clock, set running."></div><figcaption><b>03</b><span><i>Step inside a clock</i>Tap a clock to enter: its story, the real time where it was made, and a button to set it running.</span></figcaption></figure>
+    </div>
+    <div class="zoomrow">
+      <figure class="rv"><div class="frame"><img class="zoom" src="assets/img/final/ui-part-strikers.jpg" alt="Zoomed into the Korean clock's bell, drum and gong, with a short explanation." data-cap="The bell, drum and gong."></div><figcaption><i>04 · Zoom into its parts</i>Glowing points open each part with a slow zoom and a short explanation.</figcaption></figure>
+      <figure class="rv"><div class="frame"><img class="zoom" src="assets/img/final/ui-part-sphere.jpg" alt="Zoomed into the bronze armillary sphere on top of Su Song's tower." data-cap="Su Song's armillary sphere."></div><figcaption><i>Look around</i>Drag to see the part from any side; tap anywhere to zoom out.</figcaption></figure>
+      <figure class="rv"><div class="frame"><img class="zoom" src="assets/img/final/ui-part-phoenix.jpg" alt="Zoomed into the phoenix on the dome of the elephant clock, with its explanation." data-cap="The phoenix on the elephant clock."></div><figcaption><i>31 parts in all</i>From Karnak's djed pillar to al-Jazari's phoenix.</figcaption></figure>
+    </div>
+    <div class="tour">
+      <figure class="w rv"><div class="frame" style="aspect-ratio:16/8"><img class="zoom" src="assets/img/final/ui-ending.jpg" alt="The ending: the river fades to a single drop above the title Your time, in water, with a timer and three comparisons." data-cap="The ending: your time, in water."></div><figcaption><b>05</b><span><i>Your time, in water</i>The river fades to one drop, and your time on the page is measured against an Athenian speaker's jar, the Karnak bowl and al-Jazari's singing bird.</span></figcaption></figure>
+    </div>
+
+    <div class="live rv" id="live">
+      <div class="cover"><span class="label">Try it here</span><button class="btn solid" id="liveBtn" type="button">Load Aevum <span class="a">▸</span></button><p>Turn on sound for the full experience. Best on a laptop or desktop.</p></div>
+    </div>
+    <div class="live-bar rv"><span>Scroll or drag inside the frame to move along the river. The page stays still.</span><button class="btn" id="fsBtn" type="button" disabled>Full screen <span class="a">⤢</span></button></div>
+
+    <div id="demoBlock">
+    <div class="chapter rv"><span class="label">Demo</span><h3>One complete flow</h3></div>
+    <div class="video rv">
+      <!-- save a 30–90 second screen recording as docs/assets/video/demo.mp4 -->
+      <video id="demo" controls preload="metadata" playsinline poster="assets/img/final/demo-poster.jpg" aria-label="Screen recording of Aevum: scrolling the river, entering a clock, exploring a part and reaching the ending."><source src="assets/video/demo.mp4" type="video/mp4"></video>
+      <div class="slot" id="videoSlot" hidden><b>Screen recording · 30–90 seconds</b>One complete flow: scrolling the river, entering a clock, setting it running, zooming into a part and reaching the ending.</div>
+    </div>
+    </div>
+
+    <div class="chapter rv"><span class="label">Reference → design</span><h3>Six real clocks, drawn in light</h3></div>
+    <div class="pairs">
+      <article class="cmp rv" id="clock-karnak">
+        <div class="ref"><p class="k">The real clock</p><figure class="frame"><img class="zoom" src="assets/img/research/karnak-clepsydra.jpg" alt="The real Clepsydra of Karnak, a carved alabaster bowl." data-cap="The Clepsydra of Karnak."></figure></div>
+        <div class="design"><p class="k">My design</p><figure class="frame"><img class="zoom" src="assets/img/final/clock-karnak.jpg" alt="My design of the Karnak bowl in particles, draining into a temple pool between stone columns." data-cap="The night hours."></figure><div class="meta"><h4>The night hours</h4><span class="mono">Karnak · c. 1375 BCE</span></div><p>The flowerpot shape, the hour marks inside, the bands of the night sky outside, and the outlet beneath its djed pillar. The bowl drains through the night and is refilled at dusk.</p></div>
+      </article>
+      <article class="cmp rv" id="clock-athens">
+        <div class="ref"><p class="k">The real clock</p><figure class="frame"><img class="zoom" src="assets/img/research/athens-klepsydra.jpg" alt="The Athenian klepsydra, two plain clay jars." data-cap="The Athenian klepsydra."></figure></div>
+        <div class="design"><p class="k">My design</p><figure class="frame"><img class="zoom" src="assets/img/final/clock-athens.jpg" alt="My design of the Athenian klepsydra: water arcing from a jar on a column into a jar below, the Parthenon behind." data-cap="The water thief."></figure><div class="meta"><h4>The water thief</h4><span class="mono">Athens · 5th c. BCE</span></div><p>Two plain clay jars and a bronze spout. The stream thins as the jar empties, the way a speaker's time ran out.</p></div>
+      </article>
+      <article class="cmp rv" id="clock-alexandria">
+        <div class="ref"><p class="k">The source</p><div class="refcard"><blockquote>No example of Ctesibius's clock survives. The design follows the Roman architect Vitruvius's description: a tank kept full by overflow, a steady drip, a float, and a small figure pointing to the hours on a column.</blockquote><cite>Vitruvius, De architectura, Book IX</cite></div></div>
+        <div class="design"><p class="k">My design</p><figure class="frame"><img class="zoom" src="assets/img/final/clock-alexandria.jpg" alt="My design of Ctesibius's clock: a tank, a drip, a tall vessel with a float and pointing figure, a column of hours and gears." data-cap="The clock that kept itself."></figure><div class="meta"><h4>The clock that kept itself</h4><span class="mono">Alexandria · c. 270 BCE</span></div><p>The constant-level tank, the drip into the cylinder, the float and figure rising up the column, the gears, and the Pharos lighthouse on the horizon.</p></div>
+      </article>
+      <article class="cmp rv" id="clock-kaifeng">
+        <div class="ref"><p class="k">The real clock</p><figure class="frame"><img class="zoom" src="assets/img/research/su-song-replica.jpg" alt="A full-scale reconstruction of Su Song's clock tower." data-cap="A full-scale reconstruction of Su Song's clock tower."></figure></div>
+        <div class="design"><p class="k">My design</p><figure class="frame"><img class="zoom" src="assets/img/final/clock-kaifeng.jpg" alt="My design of Su Song's tower: the water wheel, the storeys with doors, and the armillary sphere on top." data-cap="A tower that ran on water."></figure><div class="meta"><h4>A tower that ran on water</h4><span class="mono">Kaifeng · 1088</span></div><p>The great water wheel stepping one bucket at a time, the chain drive, five tiers of doors, and the bronze armillary sphere on the roof.</p></div>
+      </article>
+      <article class="cmp rv" id="clock-elephant">
+        <div class="ref"><p class="k">The source</p><div class="refcard"><blockquote>Al-Jazari described and drew this clock in his Book of Knowledge of Ingenious Mechanical Devices (1206): a sinking bowl hidden in an elephant, and every half hour a bird that sings, falcons that drop balls into dragons' mouths, a cymbal and the driver's drum.</blockquote><cite>Al-Jazari, 1206</cite></div></div>
+        <div class="design"><p class="k">My design</p><figure class="frame"><img class="zoom" src="assets/img/final/clock-elephant.jpg" alt="My design of the elephant clock in gold particles." data-cap="The elephant clock."></figure><div class="meta"><h4>The elephant clock</h4><span class="mono">Anatolia · 1206</span></div><p>The elephant, its tower and dome, the phoenix, the falcons and dragons, the mahout with his drum, and the bowl inside that sets it all in motion.</p></div>
+      </article>
+      <article class="cmp rv" id="clock-korea">
+        <div class="ref"><p class="k">The real clock</p><figure class="frame"><img class="zoom" src="assets/img/research/jagyeongnu-remains.jpg" alt="The surviving bronze vessels of the Joseon water clock." data-cap="Surviving vessels of the Joseon water clock."></figure></div>
+        <div class="design"><p class="k">My design</p><figure class="frame"><img class="zoom" src="assets/img/final/clock-korea.jpg" alt="My design of the Korean clock: stepped bronze vessels, tall cylinders and a pavilion with figures, under a full moon." data-cap="The clock that rang itself."></figure><div class="meta"><h4>The clock that rang itself</h4><span class="mono">Seoul · 1434</span></div><p>Water stepping down through bronze vessels, the rising rod, balls rolling down the chute, and the figures striking a bell, a drum and a gong.</p></div>
+      </article>
+    </div>
+
+    <div class="chapter rv"><span class="label">Features</span><h3>What it does, and why</h3></div>
+    <div class="feats">
+      <div class="feat rv"><span class="no">01</span><h4>A water clock you scroll</h4><p>The whole piece is one river. Scrolling slows gently at each clock and each line, and one drop travels the river from start to end.</p><p class="bh"><b>Behind it</b>Amy described time as something that “flows almost like water.” Aevum makes that literal.</p></div>
+      <div class="feat rv"><span class="no">02</span><h4>Six clocks to explore</h4><p>Each clock can be entered, set running and taken apart: 31 parts, each with an explanation checked against historical sources.</p><p class="bh"><b>Behind it</b>Water clocks appear in nearly every early civilization, each built differently.</p></div>
+      <div class="feat rv"><span class="no">03</span><h4>Each clock set to real time</h4><p>A live line reads the time where the clock was made: night or day in Luxor, the hour in Alexandria, the double hour in Kaifeng, the night watch in Seoul.</p><p class="bh"><b>Behind it</b>Gulnoor reads time from daylight and the seasons, as these cultures did.</p></div>
+      <div class="feat rv"><span class="no">04</span><h4>A sound for every clock</h4><p>The river has its own lullaby. Each clock has a score of its own: an instrument of its era sings alone, then strings and voices fill the hall, mixed in surround for headphones. The mechanism sounds (drips, a stepping wheel, a bird, bells and drums) play inside the music.</p><p class="bh"><b>Behind it</b>Many of these clocks announced the time with sound.</p></div>
+      <div class="feat rv"><span class="no">05</span><h4>Your time, in water</h4><p>The ending measures your time on the page against an Athenian speaker's jar, the Karnak bowl and al-Jazari's singing bird.</p><p class="bh"><b>Behind it</b>Time as presence, not productivity.</p></div>
+      <div class="feat rv"><span class="no">06</span><h4>Presentation mode</h4><p>Press P, or open the app with <span class="mono">?present</span>, and it plays itself at reading pace. Any key or tap returns control.</p><p class="bh"><b>Behind it</b>So it can be presented to a room without anyone driving.</p></div>
+    </div>
+    <div class="qr qr-app rv"><canvas id="qrApp" role="img" aria-label="QR code that opens the Aevum app on a phone"></canvas><div><h4 style="font-family:var(--display);font-style:italic;font-size:30px;margin:0 0 10px">Open Aevum on your phone</h4><p class="dim" style="margin:0 0 6px">Scan with your camera. Aevum is designed for both a laptop and an iPhone-sized screen.</p><p class="mono" style="font-size:12.5px;color:var(--faint);word-break:break-all;margin:0">https://des112-f26.github.io/des112-aevum/app/</p></div></div>
+    <p class="earlier rv">The task list, weekly progress and personalization belonged to the first life of the project, the planner, and are not part of the final app.</p>
+    
+
+    <!-- 07 · VISUAL IDENTITY -->
+    <div class="chapter rv" id="identity"><span class="label">07 · Visual identity</span><h3>Night, water and a single drop</h3></div>
+    <div class="id-top">
+      <div class="rv"><span class="label">The name</span><p class="nm">Aevum</p><p><i>Aevum</i> is Latin for an age, a lifetime, or eternity. It names the journey the app takes: through the ages of six civilizations, across a single lifetime of attention, toward time that never stops flowing.</p><p class="dim" style="font-size:15.5px">Earlier working titles were Tempus Fluit, Latin for “time flows,” and The Melting Day, from the first image of a clock melting into water.</p></div>
+      <div class="wordmark-final rv"><span class="label">Working wordmark</span><img src="assets/img/identity/wordmark-b.svg" alt="The Aevum wordmark: AEVUM in widely spaced small capitals over a thin waterline with a drop at its centre."><p class="cap" style="text-align:center;margin:0">Ysabeau SC, tracked wide, over a waterline with a single drop.</p></div>
+    </div>
+    <div class="marks rv" aria-label="Wordmark explorations">
+      <figure><img src="assets/img/identity/wordmark-a.svg" alt="Wordmark exploration A: Aevum in Bodoni Moda italic."><figcaption><b>A · Italic</b>Bodoni Moda italic, the voice of the app's titles. Elegant, but it reads as a heading rather than a mark.</figcaption></figure>
+      <figure class="chosen"><img src="assets/img/identity/wordmark-b.svg" alt="Wordmark exploration B: AEVUM in spaced small capitals over a waterline with a drop."><figcaption><b>B · Spaced capitals · chosen</b>Quiet and exact, like a label engraved on an instrument. The drop on the line ties it to water.</figcaption></figure>
+      <figure><img src="assets/img/identity/wordmark-c.svg" alt="Wordmark exploration C: Ævum with the classical AE ligature and a falling drop beneath it."><figcaption><b>C · Classical ligature</b>The Latin Æ ligature with a falling drop. Historic, but harder to read at small sizes.</figcaption></figure>
+    </div>
+    <div class="iconcase rv">
+      <figure class="final"><img src="assets/img/identity/app-icon-1024.png" alt="The final Aevum app icon: a glowing lilac drop above rings of still water on a midnight background."><figcaption><span class="label">Final app icon · The drop</span><p>One drop above still water: the same drop that sits on the wordmark's waterline and falls at the end of the app. Lilac on midnight carries the palette of the site and the app, and the single silhouette stays readable at the smallest sizes.</p><a class="btn" href="assets/img/identity/app-icon-1024.png" download="aevum-app-icon-1024.png">1024 × 1024 PNG <span class="a">↓</span></a></figcaption></figure>
+      <div class="explore">
+        <figure class="on"><img src="assets/img/identity/icon-1.jpg" alt="Icon sketch 1: a lilac drop above rings of still water." loading="lazy"><figcaption><b>01 · The drop · chosen</b>A single drop meeting still water: the moment time is measured.</figcaption></figure>
+        <figure><img src="assets/img/identity/icon-2.jpg" alt="Icon sketch 2: two glass drops meeting tip to tip like an hourglass, water running from the upper drop into the lower." loading="lazy"><figcaption><b>02 · The water hourglass</b>Time running from one drop into the next. Familiar, but an hourglass reads as sand, not water.</figcaption></figure>
+        <figure><img src="assets/img/identity/icon-3.jpg" alt="Icon sketch 3: a glowing drop inside a gold armillary sphere on a small stand." loading="lazy"><figcaption><b>03 · The armillary</b>A drop inside Su Song's armillary sphere, the bronze instrument his water clock turned. Rich, but busy at small sizes.</figcaption></figure>
+        <figure><img src="assets/img/identity/icon-4.jpg" alt="Icon sketch 4: a gold crescent moon cradling a glowing drop under a few stars." loading="lazy"><figcaption><b>04 · The night cradle</b>A crescent moon holding a drop, for the night hours the first water clocks were made to read. Lovely, but it reads like a sleep app.</figcaption></figure>
+      </div>
+    </div>
+    <div class="palette rv" aria-label="Colour palette">
+      <div class="sw"><div class="chip" style="background:#000000"></div><b>Midnight</b><span>#000000</span><small>The night these clocks were built to read.</small></div>
+      <div class="sw"><div class="chip" style="background:#EEF0F6"></div><b>Moonlit ink</b><span>#EEF0F6</span><small>Text, and the river's light.</small></div>
+      <div class="sw"><div class="chip" style="background:#B9A8FF"></div><b>Lilac hour</b><span>#B9A8FF</span><small>Labels, accents and the glow of the drop.</small></div>
+      <div class="sw"><div class="chip" style="background:#FFD685"></div><b>Alabaster gold</b><span>#FFD685</span><small>Stone, bronze and clay inside the clocks.</small></div>
+      <div class="sw"><div class="chip" style="background:#B3D9FF"></div><b>Clepsydra blue</b><span>#B3D9FF</span><small>The water itself.</small></div>
+    </div>
+    <div class="types rv" aria-label="Typography">
+      <div class="ty"><div class="sp" style="font-family:var(--display);font-style:italic">Aa</div><b>Bodoni Moda Italic</b><small>Titles, chapter names, the lines on the river</small></div>
+      <div class="ty"><div class="sp" style="font-family:var(--body)">Aa</div><b>Brygada 1918</b><small>Stories and explanations</small></div>
+      <div class="ty"><div class="sp" style="font-family:var(--label)">Aa</div><b>Ysabeau SC</b><small>Labels and the wordmark</small></div>
+      <div class="ty"><div class="sp" style="font-family:var(--mono)">1434</div><b>Xanh Mono</b><small>Years, numbers and time</small></div>
+    </div>
+    <div class="meaning rv">
+      <div><h5>Night</h5><p>Water clocks were built for the hours a sundial cannot read, so the identity lives in the dark.</p></div>
+      <div><h5>Gold and blue</h5><p>Gold for the alabaster, clay and bronze the clocks were made from; blue for the water that ran through all of them.</p></div>
+      <div><h5>One drop</h5><p>The smallest unit of time a water clock knows: the mark on the wordmark, the drop you follow through the app, and the last thing you see.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 08 · REFLECTION & CREDITS ======================= -->
+<section id="reflection" data-n="08">
+  <div class="wrap">
+    <div class="head rv"><div><p class="n">08</p><h2>Reflection &amp; Credits</h2></div><p class="aside">What worked, what didn't, and what I'd do next.</p></div>
+    <div class="refl">
+      <div class="rv"><h4>What worked</h4><p>The river. Once everything became one stream of water, every decision got easier: each clock is a stop on it, the lines between them tell the story, and the ending is where it reaches you. I'm also proud that every fact on screen was checked, and that the clocks look like the real objects.</p></div>
+      <div class="rv"><h4>What didn't</h4><p>Some designs fought me for a long time. The baboon on the Karnak bowl kept turning into a person, the elephant got overwhelming, and the sound took more rounds than anything else. My computer crashed in the middle of the project and I lost part of my chat and progress, which is why some steps are missing from my boards.</p></div>
+      <div class="rv"><h4>What I learned</h4><p>Prompting is designing. The first result is never the design; it's a draft to react to. I learned to be specific about what I liked, honest about what I didn't, and to keep asking “is this real?” I also learned that a critique can open a better project instead of ending one.</p></div>
+      <div class="rv"><h4>Next time</h4><p>I'd design the app icon and sketch it by hand earlier, test on more phones and older laptops, record people using it for the first time, and add more cultures, like the Persian fenjan and the Indian ghaṭī, as new chapters on the river.</p></div>
+      <div class="rv"><h4>How cultural research shaped it</h4><p>My interviews told me that the pressure of productivity was the problem, and that people already feel time through light, seasons, prayer and water. My cultural research showed me that people across the world trusted water with their time. Together they turned a planner into a history, and a countdown into something you watch.</p></div>
+      <div class="rv"><h4>How I used AI</h4><p>I designed and built the project by prompting Claude (Anthropic) and critiquing what it made, round after round. I decided the concept, the references, the look, the words and what was good enough; the AI wrote the code and offered options. I asked it to research and cross-check every historical fact, and I pushed back whenever something looked wrong or untrue.</p></div>
+    </div>
+
+    <div class="credits rv">
+      <div><h5>Research sources</h5><ul>
+        <li><a href="https://egypt-museum.com/clepsydra-of-karnak/" target="_blank" rel="noopener">The Egyptian Museum: Clepsydra of Karnak</a></li>
+        <li><a href="https://aea.mcmaster.ca/index.php/en/database/ars/ar1-type-menu/water-clock-amenhotep-iii" target="_blank" rel="noopener">McMaster University: Ancient Egyptian Astronomy, water clock of Amenhotep III</a></li>
+        <li><a href="https://collection.sciencemuseumgroup.org.uk/objects/co454/egyptian-water-clock" target="_blank" rel="noopener">Science Museum Group: Egyptian water clock</a></li>
+        <li><a href="https://ancient-greece.org/28/" target="_blank" rel="noopener">ancient-greece.org</a></li>
+        <li><a href="http://odysseus.culture.gr/h/4/eh430.jsp?obj_id=10322" target="_blank" rel="noopener">Odysseus, Hellenic Ministry of Culture</a></li>
+        <li><a href="https://dataphys.org/list/tags/water-clock/" target="_blank" rel="noopener">dataphys.org: water clocks</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Water_clock" target="_blank" rel="noopener">Wikipedia: Water clock</a></li>
+        <li><a href="https://www.historyofinformation.com/detail.php?id=3067" target="_blank" rel="noopener">History of Information</a></li>
+        <li><a href="https://www.atlasobscura.com/articles/object-of-intrigue-ancient-persian-water-clocks" target="_blank" rel="noopener">Atlas Obscura: Persian water clocks</a></li>
+        <li><a href="https://www.cambridge.org/core/journals/journal-of-the-royal-asiatic-society/article/abs/xii-the-ancient-indian-waterclock/967F666B71590D20523E20478B0AF429" target="_blank" rel="noopener">Journal of the Royal Asiatic Society: The ancient Indian water-clock</a></li>
+        <li><a href="https://centerforcontemplativeresearch.org/story/what-is-ghatika/" target="_blank" rel="noopener">Center for Contemplative Research: What is ghatika</a></li>
+        <li><a href="https://www.jaiewrites.com/ancient-water-clock/" target="_blank" rel="noopener">The ancient Chinese water clock</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Su_Song" target="_blank" rel="noopener">Wikipedia: Su Song</a></li>
+        <li><a href="https://ms.copernicus.org/articles/12/203/2021/" target="_blank" rel="noopener">Mechanical Sciences (2021): Chinese water-powered astronomical clocks</a></li>
+        <li><a href="https://superscout.co/innovation/jagyeongnu-self-striking-water-clock" target="_blank" rel="noopener">Jagyeongnu, the self-striking water clock</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Borugak_Jagyeongnu" target="_blank" rel="noopener">Wikipedia: Borugak Jagyeongnu</a></li>
+        <li><a href="https://www.asiae.co.kr/en/article/2022071411362619315" target="_blank" rel="noopener">Asia Economy (2022): Joseon's automatic water clock</a></li>
+        <li>Vitruvius, <i>De architectura</i>, Book IX · al-Jazari, <i>Book of Knowledge of Ingenious Mechanical Devices</i> (1206)</li>
+      </ul></div>
+      <div><h5>Image credits</h5><ul>
+        <li>Historical photographs and drawings (Karnak, Athens, ghaṭī-yantra, Chinese clepsydras, Su Song, Jagyeongnu) are from my research collection.</li>
+        <li>Are.na references were collected from Google Search and Pinterest; original creators are credited on my Are.na board.</li>
+        <li>App screens, renders and process boards: my own work.</li>
+      </ul>
+      <h5 style="margin-top:34px">Tools</h5><ul>
+        <li>Claude (Anthropic): design and code through prompting</li>
+        <li>HTML, CSS, JavaScript, WebGL 2, Web Audio API</li>
+        <li>Google Fonts: Bodoni Moda, Brygada 1918, Ysabeau SC, Xanh Mono</li>
+        <li>Are.na: visual research</li>
+        <li>GitHub Pages: hosting</li>
+      </ul></div>
+      <div><h5>Links</h5><ul>
+        <li><a href="app/index.html" target="_blank" rel="noopener">The live app</a></li>
+        <li><a href="https://www.are.na/ui-ux-uc-davis-v4s7pns60my/aevum-the-flow-of-time" target="_blank" rel="noopener">My Are.na board: Aevum, the flow of time</a></li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CLOSING ======================= -->
+<section class="closing" aria-label="Closing">
+  <div class="river" aria-hidden="true"></div>
+  <div class="drop" aria-hidden="true"></div>
+  <div class="pool" aria-hidden="true"><i></i><i></i><i></i></div>
+  <span class="label">Thank you for your time</span>
+  <h2><span>Your time,</span><span>in water.</span></h2>
+  <p>For more than three thousand years, people trusted water to keep their time. Thank you for spending a few minutes of yours here.</p>
+  <p class="url" id="siteUrl">Aevum · Mona Obaid</p>
+  <a class="btn solid" href="app/index.html" target="_blank" rel="noopener">Open Aevum <span class="a">↗</span></a>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Aevum · Mona Obaid · DES 112, UC Davis · Fall 2026</span><span>Keys 1–7 jump between sections</span></div></footer>
+<dialog class="lb" id="lb" aria-label="Image viewer"><button id="lbClose" type="button">Close</button><img id="lbImg" alt=""><p id="lbCap"></p></dialog>
+
+<script>
+/* Minimal QR encoder: byte mode, error correction M, versions 1–6 */
+function qrMatrix(text){
+  const data=Array.from(new TextEncoder().encode(text));
+  const ECC=[0,10,16,26,18,24,16],NB=[0,1,1,1,2,2,4];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;}return r;};
+  let ver=1;for(;ver<=6;ver++){if(Math.floor(raw(ver)/8)-ECC[ver]*NB[ver]>=data.length+2)break;}
+  if(ver>6)throw new Error('too long');
+  const size=ver*4+17,cap=Math.floor(raw(ver)/8)-ECC[ver]*NB[ver];
+  const bits=[];const put=(v,n)=>{for(let i=n-1;i>=0;i--)bits.push((v>>>i)&1);};
+  put(4,4);put(data.length,8);data.forEach(b=>put(b,8));
+  put(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+  const cw=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];cw.push(b);}
+  for(let p=0xEC;cw.length<cap;p^=0xEC^0x11)cw.push(p);
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x;}return z;};
+  const deg=ECC[ver],div=new Array(deg).fill(0);div[deg-1]=1;let root=1;
+  for(let i=0;i<deg;i++){for(let j=0;j<deg;j++){div[j]=mul(div[j],root);if(j+1<deg)div[j]^=div[j+1];}root=mul(root,2);}
+  const rem=d=>{const r=new Array(deg).fill(0);d.forEach(b=>{const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f));});return r;};
+  const nb=NB[ver],tot=Math.floor(raw(ver)/8),nShort=nb-tot%nb,sLen=Math.floor(tot/nb);
+  const blocks=[];let k=0;for(let i=0;i<nb;i++){const dl=sLen-deg+(i<nShort?0:1);const d=cw.slice(k,k+dl);k+=dl;blocks.push([d,rem(d)]);}
+  const out=[];const md=Math.max(...blocks.map(b=>b[0].length));
+  for(let i=0;i<md;i++)blocks.forEach(b=>{if(i<b[0].length)out.push(b[0][i]);});
+  for(let i=0;i<deg;i++)blocks.forEach(b=>out.push(b[1][i]));
+  const M=[...Array(size)].map(()=>new Array(size).fill(false)),F=[...Array(size)].map(()=>new Array(size).fill(false));
+  const set=(x,y,v)=>{M[y][x]=v;F[y][x]=true;};
+  for(let i=0;i<size;i++){set(6,i,i%2==0);set(i,6,i%2==0);}
+  const finder=(cx,cy)=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)set(x,y,d!=2&&d!=4);}};
+  finder(3,3);finder(size-4,3);finder(3,size-4);
+  if(ver>1){const pos=[6,size-7];for(const a of pos)for(const b of pos){if((a==6&&b==6)||(a==6&&b==size-7)||(a==size-7&&b==6))continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1);}}
+  const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)==1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(size-1-i,8,g(i));for(let i=8;i<15;i++)set(8,size-15+i,g(i));set(8,size-8,true);};
+  fmt(0);
+  let i=0;for(let right=size-1;right>=1;right-=2){if(right==6)right=5;for(let v=0;v<size;v++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)==0,y=up?size-1-v:v;if(!F[y][x]&&i<out.length*8){M[y][x]=((out[i>>>3]>>>(7-(i&7)))&1)==1;i++;}}}
+  const MK=[(x,y)=>(x+y)%2==0,(x,y)=>y%2==0,(x,y)=>x%3==0,(x,y)=>(x+y)%3==0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2==0,(x,y)=>x*y%2+x*y%3==0,(x,y)=>(x*y%2+x*y%3)%2==0,(x,y)=>((x+y)%2+x*y%3)%2==0];
+  const pen=G=>{let p=0;for(let y=0;y<size;y++){let run=1;for(let x=1;x<size;x++){if(G[y][x]==G[y][x-1]){run++;if(run==5)p+=3;else if(run>5)p++;}else run=1;}}
+    for(let x=0;x<size;x++){let run=1;for(let y=1;y<size;y++){if(G[y][x]==G[y-1][x]){run++;if(run==5)p+=3;else if(run>5)p++;}else run=1;}}
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const c=G[y][x];if(c==G[y][x+1]&&c==G[y+1][x]&&c==G[y+1][x+1])p+=3;}
+    let dk=0;G.forEach(r=>r.forEach(c=>dk+=c));p+=Math.floor(Math.abs(dk*20-size*size*10)/(size*size))*10;return p;};
+  let best=null,bp=1e9;
+  for(let m=0;m<8;m++){fmt(m);const G=M.map((r,y)=>r.map((c,x)=>F[y][x]?c:c!==MK[m](x,y)));const p=pen(G);if(p<bp){bp=p;best=[m,G];}}
+  fmt(best[0]);return M.map((r,y)=>r.map((c,x)=>F[y][x]?c:best[1][y][x]));
+}
+
+(()=>{
+  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav=$('#nav'),water=$('#water'),topbar=$('#topbar'),ticks=$('#ticks'),drip=$('#drip'),tube=$('#tube');
+  const secs=$$('main > section[data-n]'),links=$$('#navList a');
+
+  secs.forEach(s=>{const a=document.createElement('a');a.href='#'+s.id;a.dataset.n=s.dataset.n;a.tabIndex=-1;ticks.appendChild(a);});
+  const tk=[...ticks.children];
+  function place(){const max=document.documentElement.scrollHeight-innerHeight,h=tube.offsetHeight;secs.forEach((s,i)=>{tk[i].style.top=(h*(1-Math.min(1,s.offsetTop/max)))+'px';});}
+  function onScroll(){const max=document.documentElement.scrollHeight-innerHeight,f=max>0?Math.min(1,scrollY/max):0;
+    water.style.height=(f*100)+'%';topbar.style.width=(f*100)+'%';drip.style.setProperty('--fall',(tube.offsetHeight*(1-f)+14)+'px');
+    nav.classList.toggle('solid',scrollY>30);
+    let cur=secs[0];secs.forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.45)cur=s;});
+    links.forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+cur.id?'true':'false'));tk.forEach((t,i)=>t.classList.toggle('on',secs[i]===cur));}
+  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',()=>{place();onScroll();});addEventListener('load',()=>{place();onScroll();});place();onScroll();
+
+  const mb=$('#menuBtn');mb.addEventListener('click',()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o);});
+  links.forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');mb.setAttribute('aria-expanded','false');}));
+
+  /* keys 1–7 jump between sections while presenting */
+  addEventListener('keydown',e=>{if(e.target.closest('input,textarea,video,iframe,button')||e.metaKey||e.ctrlKey||e.altKey)return;const n=parseInt(e.key,10);if(n>=1&&n<=secs.length)secs[n-1].scrollIntoView({behavior:reduce?'auto':'smooth'});});
+
+  if(!reduce&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}}),{rootMargin:'0px 0px -6% 0px'});$$('.rv').forEach(el=>io.observe(el));}
+  else $$('.rv').forEach(el=>el.classList.add('in'));
+
+  /* any image opens large */
+  const lb=$('#lb'),li=$('#lbImg'),lc=$('#lbCap');
+  $$('img.zoom').forEach(img=>{img.tabIndex=0;img.setAttribute('role','button');const open=()=>{li.src=img.src;li.alt=img.alt;lc.textContent=img.dataset.cap||img.alt;lb.showModal();};img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});});
+  $('#lbClose').addEventListener('click',()=>lb.close());lb.addEventListener('click',e=>{if(e.target===lb)lb.close();});
+
+  /* the live app loads only when asked, so the page stays fast */
+  $('#liveBtn').addEventListener('click',()=>{const f=document.createElement('iframe');f.src='app/index.html';f.title='Aevum, live';f.allow='autoplay; fullscreen';f.allowFullscreen=true;$('#live').innerHTML='';$('#live').appendChild(f);const fb=$('#fsBtn');fb.disabled=false;fb.onclick=()=>{(f.requestFullscreen||f.webkitRequestFullscreen||function(){}).call(f);};f.addEventListener('load',()=>{try{f.contentWindow.focus();}catch(e){}});});
+  /* the QR code always points at wherever this site is hosted */
+  const drawQR=(cv,url)=>{const M=qrMatrix(url),n=M.length,q=4,sc=8;cv.width=cv.height=(n+2*q)*sc;const c=cv.getContext('2d');c.fillStyle='#EEF0F6';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#05050a';M.forEach((r,y)=>r.forEach((d,x)=>{if(d)c.fillRect((x+q)*sc,(y+q)*sc,sc,sc);}));};
+  try{const url='https://www.are.na/ui-ux-uc-davis-v4s7pns60my/aevum-the-flow-of-time';drawQR($('#qrCanvas'),url);$('#qrUrl').textContent=url;}catch(e){}
+  try{drawQR($('#qrApp'),"https://des112-f26.github.io/des112-aevum/app/");}catch(e){$('.qr-app').hidden=true;}
+
+
+  /* hero: one river through history. Six clocks wait along it; a single drop travels down and wakes each one in turn */
+  (function(){const c=$('#riverBg');if(!c)return;const x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let W=0,H=0,on=true,raf=0,pts=[],len=0;
+    const CL=[['1375 BCE','Karnak'],['430 BCE','Athens'],['270 BCE','Alexandria'],['1088','Kaifeng'],['1206','Anatolia'],['1434','Seoul'],['Now','You']];
+    const TS=[.19,.3,.41,.52,.63,.74,.87],lit=CL.map(()=>0);
+    const bez=(a,b,c2,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c2+t*t*t*d;};
+    const build=()=>{const m=W<=900;const P=m?[[.97,-.04],[.84,.3],[1.06,.62],[.9,1.04]]:[[.76,-.04],[.5,.36],[1.0,.56],[.68,1.04]];
+      pts=[];for(let i=0;i<=400;i++){const t=i/400;pts.push([bez(P[0][0],P[1][0],P[2][0],P[3][0],t)*W,bez(P[0][1],P[1][1],P[2][1],P[3][1],t)*H]);}
+      len=0;pts.forEach((p,i)=>{if(i){len+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);}p[2]=len;});pts.forEach(p=>p[2]/=len);};
+    const at=t=>{t=Math.max(0,Math.min(1,t));let lo=0,hi=pts.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(pts[mid][2]<t)lo=mid;else hi=mid;}const a=pts[lo],b=pts[hi],f=(t-a[2])/((b[2]-a[2])||1);const X=a[0]+(b[0]-a[0])*f,Y=a[1]+(b[1]-a[1])*f,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [X,Y,-dy/l,dx/l];};
+    const rs=()=>{W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);build();};rs();addEventListener('resize',rs);
+    const P=[...Array(1800)].map(()=>({t:Math.random(),o:(Math.random()+Math.random()+Math.random()-1.5)/1.5,s:.35+Math.random()*1.0,v:.006+Math.random()*.012,b:Math.random()}));
+    const S=[...Array(200)].map(()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.3+.3,a:Math.random()*.4+.06,p:Math.random()*6}));
+    const font=(sz,f)=>`${sz}px ${getComputedStyle(document.documentElement).getPropertyValue(f).trim()||'serif'}`;
+    let last=0;const draw=(t,dt)=>{x.clearRect(0,0,W,H);const m=W<=900;
+      S.forEach(s=>{x.fillStyle=`rgba(232,228,255,${s.a*(.7+.3*Math.sin(t*.7+s.p))})`;x.fillRect(s.x*W,s.y*H,s.r,s.r);});
+      x.globalCompositeOperation='lighter';
+      P.forEach(p=>{const q=at(p.t),w=10+p.t*34,X=q[0]+q[2]*p.o*w,Y=q[1]+q[3]*p.o*w,a=(.14+.5*p.b)*(1-Math.abs(p.o)*.5)*Math.min(1,p.t/.12)*(m?.7:1);x.fillStyle=p.b>.88?`rgba(255,255,255,${a})`:`rgba(168,192,255,${a*.85})`;x.beginPath();x.arc(X,Y,p.s,0,6.2832);x.fill();});
+      const dt2=(t*.045)%1.18,dq=at(dt2);
+      if(!m)CL.forEach((cl,i)=>{if(Math.abs(dt2-TS[i])<.012)lit[i]=1;lit[i]=Math.max(0,lit[i]-dt*.35);const q=at(TS[i]),g=.35+.65*lit[i],now=i===6,col=now?'185,168,255':'255,214,133';
+        const r=x.createRadialGradient(q[0],q[1],0,q[0],q[1],34+26*lit[i]);r.addColorStop(0,`rgba(${col},${.55*g})`);r.addColorStop(1,`rgba(${col},0)`);x.fillStyle=r;x.beginPath();x.arc(q[0],q[1],60,0,6.2832);x.fill();
+        x.fillStyle=`rgba(${col},${.6+.4*g})`;x.beginPath();x.arc(q[0],q[1],3.4+1.6*lit[i],0,6.2832);x.fill();
+        x.strokeStyle=`rgba(${col},${.25+.5*g})`;x.lineWidth=1;x.beginPath();x.arc(q[0],q[1],10+5*lit[i],0,6.2832);x.stroke();
+        if(!m){x.globalCompositeOperation='source-over';const side=i%2?-1:1,lx=q[0]+side*30;x.textAlign=side>0?'left':'right';x.textBaseline='middle';
+          x.fillStyle=`rgba(${now?'200,188,255':'238,240,246'},${.55+.45*g})`;x.font=font(15,'--mono');x.fillText(cl[0],lx,q[1]-9);
+          x.fillStyle=`rgba(200,196,220,${.35+.4*g})`;x.font=font(11,'--label');x.fillText(cl[1].toUpperCase().split('').join(String.fromCharCode(8202)),lx,q[1]+10);x.globalCompositeOperation='lighter';}});
+      if(dt2<1){const r=x.createRadialGradient(dq[0],dq[1],0,dq[0],dq[1],40);r.addColorStop(0,'rgba(255,255,255,.95)');r.addColorStop(.14,'rgba(220,212,255,.7)');r.addColorStop(1,'rgba(185,168,255,0)');x.fillStyle=r;x.beginPath();x.arc(dq[0],dq[1],40,0,6.2832);x.fill();}
+      x.globalCompositeOperation='source-over';};
+    const loop=ts=>{const t=ts/1000,dt=Math.min(.05,t-last||.016);last=t;P.forEach(p=>{p.t+=p.v*dt*(1+p.b*.5);if(p.t>1)p.t-=1;});draw(t,dt);if(on)raf=requestAnimationFrame(loop);};
+    if(reduce){CL.forEach((_,i)=>lit[i]=.6);draw(24.9,0);return;}
+    new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!on){on=true;raf=requestAnimationFrame(loop);}else if(!v){on=false;cancelAnimationFrame(raf);}}).observe(c);
+    raf=requestAnimationFrame(loop);})();
+  /* the demo section stays hidden until docs/assets/video/demo.mp4 exists and loads */
+  const v=$('#demo'),vs=$('#videoSlot'),showV=()=>{v.hidden=false;vs.hidden=true;};v.hidden=true;vs.hidden=false;if(v.readyState>=1)showV();else v.addEventListener('loadedmetadata',showV);
+
+  /* once hosted, the closing shows the real address */
+  if(/github\.io$/.test(location.host))$('#siteUrl').textContent=location.host+location.pathname.replace(/index\.html$/,'');
+})();
+</script>
+</body>
+</html>
